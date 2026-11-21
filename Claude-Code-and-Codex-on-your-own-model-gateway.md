@@ -59,6 +59,8 @@ There is no provider or route to set up. An API-key account with an endpoint goe
 local router by itself, and the router starts with the account. The tool receives the router's local address
 and a local token. The gateway's key stays in the credential store and is added by the router on the way out.
 
+![An account with its own endpoint, through the local router: the tool talks to the router with a local token, and the router adds the gateway's key from the credential store](https://github.com/abushanab-net/HarnessManager/wiki/images/docs/own-endpoint.png)
+
 ## Change it later
 
 Open the account and go to its **Settings** tab.
