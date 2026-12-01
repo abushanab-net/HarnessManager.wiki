@@ -59,6 +59,9 @@ Nothing goes to a service of ours; there is none. A shared folder holds what you
 connection is mutual TLS between paired computers. A hub stores ciphertext: it sees who the computers are
 and how much each sent, never a request, a prompt or a transcript.
 
+API keys stay on each computer unless you turn on **Sync API keys**. Then they travel sealed with a vault key
+that you type on each computer: see [Sync API keys between your computers](https://github.com/abushanab-net/HarnessManager/wiki/Sync-API-keys-between-your-computers).
+
 ## From the command line
 
 ```sh

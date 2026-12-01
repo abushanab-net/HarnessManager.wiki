@@ -23,6 +23,7 @@ computers.
 | Start the right account from a terminal, before a limit stops you | [Work from the command line](https://github.com/abushanab-net/HarnessManager/wiki/Work-from-the-command-line) |
 | Run Claude Code or Codex against models you host yourself | [Claude Code and Codex on your own model gateway](https://github.com/abushanab-net/HarnessManager/wiki/Claude-Code-and-Codex-on-your-own-model-gateway) |
 | Read and resume sessions from every computer you work on | [Sessions across your computers](https://github.com/abushanab-net/HarnessManager/wiki/Sessions-across-your-computers) |
+| Save an API key once and have it on your other computers | [Sync API keys between your computers](https://github.com/abushanab-net/HarnessManager/wiki/Sync-API-keys-between-your-computers) |
 | Know which tool is outdated, and update it | [Keep your tools up to date](https://github.com/abushanab-net/HarnessManager/wiki/Keep-your-tools-up-to-date) |
 | Know what each project cost | [Project cost breakdown](https://github.com/abushanab-net/HarnessManager/wiki/Project-cost-breakdown) |
 

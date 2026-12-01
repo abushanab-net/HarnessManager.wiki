@@ -7,6 +7,7 @@
 - [Work from the command line](https://github.com/abushanab-net/HarnessManager/wiki/Work-from-the-command-line)
 - [Your own model gateway](https://github.com/abushanab-net/HarnessManager/wiki/Claude-Code-and-Codex-on-your-own-model-gateway)
 - [Sessions across your computers](https://github.com/abushanab-net/HarnessManager/wiki/Sessions-across-your-computers)
+- [Sync API keys](https://github.com/abushanab-net/HarnessManager/wiki/Sync-API-keys-between-your-computers)
 - [Keep your tools up to date](https://github.com/abushanab-net/HarnessManager/wiki/Keep-your-tools-up-to-date)
 - [Project cost breakdown](https://github.com/abushanab-net/HarnessManager/wiki/Project-cost-breakdown)
 
