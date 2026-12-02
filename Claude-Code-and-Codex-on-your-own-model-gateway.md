@@ -40,7 +40,7 @@ models and gateways answer differently, or refuse, when they see it. **Opening l
 
 | Choice | What the gateway receives |
 |---|---|
-| **Kept** | The line as the tool sends it. |
+| **The tool's own** | The line as the tool sends it. |
 | **Removed** | No such line. |
 | **Replaced with** | Your own text from **Replacement**, for example "You are a coding assistant." |
 
@@ -58,6 +58,8 @@ first.
 There is no provider or route to set up. An API-key account with an endpoint goes through Harness Manager's
 local router by itself, and the router starts with the account. The tool receives the router's local address
 and a local token. The gateway's key stays in the credential store and is added by the router on the way out.
+For several providers behind one account, a fallback when one fails, or one model list across providers, see
+[Routing](https://github.com/abushanab-net/HarnessManager/wiki/Routing).
 
 ![An account with its own endpoint, through the local router: the tool talks to the router with a local token, and the router adds the gateway's key from the credential store](https://github.com/abushanab-net/HarnessManager/wiki/images/docs/own-endpoint.png)
 

@@ -11,6 +11,17 @@
 - [Keep your tools up to date](https://github.com/abushanab-net/HarnessManager/wiki/Keep-your-tools-up-to-date)
 - [Project cost breakdown](https://github.com/abushanab-net/HarnessManager/wiki/Project-cost-breakdown)
 
+**Routing**
+
+- [The local router](https://github.com/abushanab-net/HarnessManager/wiki/Routing)
+- [API-key accounts](https://github.com/abushanab-net/HarnessManager/wiki/Routing-API-key-accounts)
+- [Router providers](https://github.com/abushanab-net/HarnessManager/wiki/Routing-providers)
+- [Failover routes](https://github.com/abushanab-net/HarnessManager/wiki/Routing-failover-routes)
+- [Aggregate routes](https://github.com/abushanab-net/HarnessManager/wiki/Routing-aggregate-routes)
+- [Claude Code on OpenAI-format providers](https://github.com/abushanab-net/HarnessManager/wiki/Routing-Claude-Code-on-OpenAI-format-providers)
+- [Codex through the router](https://github.com/abushanab-net/HarnessManager/wiki/Routing-Codex-through-the-router)
+- [Run and watch the router](https://github.com/abushanab-net/HarnessManager/wiki/Routing-run-and-watch-the-router)
+
 **Project**
 
 - [Releases](https://github.com/abushanab-net/HarnessManager/releases)

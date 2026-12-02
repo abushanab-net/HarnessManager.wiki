@@ -1,0 +1,123 @@
+An API-key account is the simplest way to pay per token: one key, one endpoint, one tool. Harness Manager
+keeps the key in the system's credential store (Windows Credential Manager, the Keychain or the Secret
+Service), and only the launched tool gets it. Whether the router is involved depends on two settings of the
+account, its **endpoint** and its **opening line**, and you never pick it yourself.
+
+| The account has | Its requests go | What the tool receives |
+|---|---|---|
+| No endpoint, opening line kept | Straight to the vendor (Anthropic for Claude Code, OpenAI for Codex) | The key itself |
+| An endpoint of its own, or an opening line removed or replaced | Through the local router, as the route `~` | The router's address and the router token; the key stays in the store |
+
+This page covers both. For a gateway of your own with screenshots of every field, see
+[Claude Code and Codex on your own model gateway](https://github.com/abushanab-net/HarnessManager/wiki/Claude-Code-and-Codex-on-your-own-model-gateway).
+
+**When it is the wrong choice.** One account sees one endpoint. If you want a second provider when the first
+fails, or one model list across providers, add [providers](https://github.com/abushanab-net/HarnessManager/wiki/Routing-providers)
+and a [failover](https://github.com/abushanab-net/HarnessManager/wiki/Routing-failover-routes) or
+[aggregate](https://github.com/abushanab-net/HarnessManager/wiki/Routing-aggregate-routes) route instead.
+
+## Before you start
+
+- The key, and for an endpoint of your own its address and the model name it lists under `/v1/models`.
+- Claude Code, Codex or Pi installed. Pi API-key accounts always need an endpoint and a model, and talk to it
+  directly in the OpenAI completions format; they never use the router.
+
+## A key straight to the vendor
+
+### From the command line
+
+```text
+$ hrm add team-ci --api-key
+API key:
+Added team-ci (Claude Code) at C:\Users\you\.claude-team-ci
+```
+
+For Codex add `--harness codex`. In a script, set `HRM_API_KEY` instead of typing the key. Start it with
+`hrm run team-ci` (this console) or `hrm start team-ci` (a new terminal).
+
+### In the app
+
+1. Open **Accounts** and press **Add account**.
+2. Choose the tool, and **API key** as the account kind.
+3. Type a **Name** and paste the **API key**. Leave **Endpoint** empty and **Opening line** on "The tool's own".
+4. Press **Create**.
+
+![The Add account dialog for a Claude Code API-key account: name team-ci, the key, no endpoint](https://github.com/abushanab-net/HarnessManager/wiki/images/routing/add-account-api-key.png)
+
+## An endpoint of your own, through the router by itself
+
+Give the account a base URL, an opening line to remove or replace, or both. Claude Code's base URL stops before
+`/v1`; Codex's ends in `/v1`.
+
+```text
+$ hrm add gw-claude --api-key --base-url http://gateway.lan:8080 --model qwen3-coder --intro "You are a coding assistant."
+API key:
+Added gw-claude (Claude Code) at C:\Users\you\.claude-gw-claude
+
+$ hrm add gw-codex --harness codex --api-key --base-url http://gateway.lan:8080/v1 --model qwen3-coder --intro=""
+API key:
+Added gw-codex (Codex) at C:\Users\you\.codex-gw-codex
+```
+
+`--intro "<text>"` replaces the line the tool names itself with, `--intro=""` removes it. Either one also
+removes the tool's own ids from each request (Claude Code's billing line and `metadata`, Codex's
+`client_metadata`). An opening line changed on a vendor key with no base URL sends that account through the
+router too, to the vendor's own API.
+
+In the app, fill **Endpoint** and **Model** in the same dialog, and choose **Opening line**. The account's
+**Settings** tab changes them later; the change applies the next time the account starts.
+
+![The API key section of an account's Settings tab: Replace key, Base URL and Model](https://github.com/abushanab-net/HarnessManager/wiki/images/routing/own-endpoint-settings.png)
+
+### What the router does for such an account
+
+![An account with its own endpoint, through the local router: the tool talks to the router with a local token, and the router adds the gateway's key from the credential store](https://github.com/abushanab-net/HarnessManager/wiki/images/docs/own-endpoint.png)
+
+- The router starts with the account if it is not running yet. The tool gets
+  `http://127.0.0.1:15731/r/~/<account>` as its base URL.
+- Claude Code's requests carry the key as `x-api-key`, and also as a bearer token to any endpoint that is not
+  Anthropic's. Codex's requests carry it as a bearer token.
+- For an endpoint that is not Anthropic's or OpenAI's, the reasoning effort the tool sends is dropped, because
+  gateways for open models often refuse the vendor's values. The endpoint's default applies.
+- At launch Harness Manager asks `<base>/v1/models` (Claude Code) or `<base>/models` (Codex) for the model's
+  context window (`max_model_len`, `context_length` or `context_window`), for three seconds at most. When the
+  endpoint answers, the tool is told that size.
+- The model you set is the only model this route serves: every request gets it.
+
+## Check that it works
+
+Start the account and ask the tool something. For a key straight to the vendor there is nothing on the router's
+side. For an account through the router, the request shows up in the log with the route `~` and the provider
+`~<account>`:
+
+```text
+$ hrm router log --limit 1
+1796234508198 ~            gw-claude        ~gw-claude   qwen3-coder                   200      5ms    4200/48
+```
+
+The columns are the time (epoch milliseconds), route, account, provider, model, status, duration, and input and
+output tokens. The same rows are under **Recent requests through the router** on the API keys & routing page.
+
+## Change the key or undo it
+
+| To | Command | In the app |
+|---|---|---|
+| Replace the key | `hrm key set <account>` | Account › Settings › **Replace key** |
+| Delete the saved key | `hrm key delete <account>` | |
+| Remove the account | `hrm remove <account>` (add `--delete-home` to delete its folder too) | The account's **⋯** › **Remove…** |
+| Go back to the vendor directly | No command: use the app | Account › Settings: clear **Base URL**, set **Opening line** to "The tool's own" |
+
+With [key sync](https://github.com/abushanab-net/HarnessManager/wiki/Sync-API-keys-between-your-computers) on,
+a replaced or deleted key is replaced or deleted on your other computers too.
+
+## If it does not work
+
+| What you see | Cause and fix |
+|---|---|
+| ``error: no API key saved for 'team-ci'. Run `hrm key set team-ci`.`` | The key is not in this computer's credential store, for example on a second computer. Save it, or turn on key sync |
+| `error: enter the API key` | `hrm add --api-key` got an empty key |
+| `error: a subscription login never passes through the router, so the line its tool names itself with cannot be changed` | `--intro` on an account without `--api-key` or `--route` |
+| `error: 'pi-key' needs a model: hrm add pi-key --model <id>` or `needs the endpoint's base URL (--base-url)` | Pi API-key accounts need both. Remove the account and add it again with them |
+| 401 "Missing or invalid API key" from the endpoint | The key is wrong or was replaced at the endpoint. Use **Replace key** |
+| 404 on every request | Claude Code's base URL has `/v1`, or Codex's lacks it |
+| `error: another program is using port 15731; choose another router port in Settings` | See [Run and watch the router](https://github.com/abushanab-net/HarnessManager/wiki/Routing-run-and-watch-the-router#the-port) |

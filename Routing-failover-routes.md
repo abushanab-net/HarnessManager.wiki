@@ -1,0 +1,150 @@
+A provider that answers 503 in the middle of a task costs more than the request. The tool stops, you notice
+minutes later, and you restart the work on another account by hand. A **failover route** lists providers in
+order. The router sends each request to the first one; when it fails, the same request goes to the next one,
+and the tool only sees the answer. A provider that keeps failing is skipped for a minute, so later requests
+don't wait for it first.
+
+**When it is the wrong choice.** Failover helps when providers fail for their own reasons: an outage, a rate
+limit, a refused key. It does not help when the request itself is the problem. A 400, 413 or 422 ("prompt is
+too long", a bad parameter) comes back to the tool at once, because the next provider would refuse the same
+request. And the providers on one route should serve comparable models: after a failover your session continues
+on a different model, possibly at a different price.
+
+## Before you start
+
+- At least two [providers](https://github.com/abushanab-net/HarnessManager/wiki/Routing-providers), each with
+  its key saved on this computer.
+- Claude Code, Codex or Pi installed. Codex skips providers in the Anthropic format (see
+  [Codex through the router](https://github.com/abushanab-net/HarnessManager/wiki/Routing-Codex-through-the-router)).
+
+## How a request moves
+
+![A request on a failover route: provider 1 answers 503, so the router sends the same request, converted, to provider 2, an OpenAI-format provider; the answer goes back converted, and a failover event is recorded](https://github.com/abushanab-net/HarnessManager/wiki/images/routing/seq-failover.png)
+
+1. The router checks the router token and, if the account has one, its daily spend cap.
+2. It tries the providers in the route's order. Each gets the model the account asked for when it lists that
+   model (or lists none), and otherwise its own first model.
+3. A provider that cannot be reached, answers with an error status other than 400, 413 or 422, or answers 200
+   with no usable answer counts as a failure, and the next provider gets the request.
+4. A provider without a key on this computer is skipped.
+5. When a provider answers after others failed, the router records an event: "deepseek-claude failed over from
+   deepseek-anthropic to openrouter. No request lost."
+6. When every provider failed, the tool gets the last refusal a provider sent, with its status and
+   `retry-after`, or a 502 that names the last reason when no provider sent one.
+
+### When a provider keeps failing
+
+Each provider has a breaker. Three failures in a row pause it for 60 seconds, and the router records "deepseek-anthropic
+paused after 3 failures in a row." While it is paused, failover routes skip it. The first request after the 60
+seconds is a probe: an answer closes the breaker ("deepseek-anthropic answers again; the router uses it once
+more."), another failure pauses it again.
+
+![A provider on a failover route: serving until three failures in a row pause it for 60 seconds; the first request after that is a probe that closes the breaker when it answers](https://github.com/abushanab-net/HarnessManager/wiki/images/routing/breaker-states.png)
+
+## Set it up from the command line
+
+The route, then an account on it. The providers' order on `--providers` is the order they are tried.
+
+```text
+$ hrm route add everyday --providers deepseek-anthropic,openrouter
+Added route everyday
+
+$ hrm route list
+everyday         failover   deepseek-anthropic → openrouter
+
+$ hrm add deepseek-claude --route everyday --model deepseek-v4-pro
+Added deepseek-claude (Claude Code) at C:\Users\you\.claude-deepseek-claude
+
+$ hrm run deepseek-claude
+```
+
+`--mode failover` is the default. `--model` is the model the tool starts with; without it the tool uses its
+own default model name; a provider that doesn't list it gets its own first model instead.
+`hrm route list --json` prints the routes as JSON. For Codex add `--harness codex`, for Pi `--harness pi` (Pi
+needs `--model`).
+
+## Set it up in the app
+
+1. Open **Setup › API keys & routing** and press **Add route**.
+2. Type an **Id**, keep **Mode** on "Failover: try providers in order", and check the providers. They are tried
+   top to bottom, in the order the list shows; the dialog cannot reorder them. For another order, use the
+   command line.
+3. Press **Add route**.
+
+![The Add route dialog: id everyday, failover mode, DeepSeek (Anthropic format) and OpenRouter checked](https://github.com/abushanab-net/HarnessManager/wiki/images/routing/add-route-failover.png)
+
+4. Open **Accounts**, press **Add account**, choose the tool and **Routed** as the account kind.
+5. Type a **Name**, choose the **Route**, type the **Model** and press **Create**.
+
+![The Add account dialog for a routed Claude Code account: name deepseek-claude, route everyday, model deepseek-v4-pro](https://github.com/abushanab-net/HarnessManager/wiki/images/routing/add-account-routed-claude.png)
+
+The account shows on the Accounts page with "Through route everyday" under its name. A routed account has no
+plan limits to read; its row says so.
+
+![Accounts with routed accounts: deepseek-claude through route everyday, mix-claude through route mix, codex-router through route codex-or](https://github.com/abushanab-net/HarnessManager/wiki/images/routing/accounts-routed.png)
+
+## Check that it works
+
+Start the account and ask something. The route's chain on the API keys & routing page shows which provider
+serves: the first one is "serving" and the others "standby" while the router runs.
+
+![The Routes card: everyday as DeepSeek (Anthropic format) serving, then OpenRouter on standby](https://github.com/abushanab-net/HarnessManager/wiki/images/routing/routes.png)
+
+The log has one row per attempt. Here the first provider was down: three requests each show its 503 followed
+by the answer from OpenRouter, and the fourth goes to OpenRouter directly, because the first provider is paused:
+
+```text
+$ hrm router log --limit 7
+1796239750083 everyday     deepseek-claude  openrouter   deepseek/deepseek-v4-pro      200      5ms    5000/40
+1796239749743 everyday     deepseek-claude  openrouter   deepseek/deepseek-v4-pro      200      3ms    5000/40
+1796239749737 everyday     deepseek-claude  deepseek-anthropic deepseek-v4-pro               503      2ms       0/0
+1796239749371 everyday     deepseek-claude  openrouter   deepseek/deepseek-v4-pro      200      5ms    5000/40
+1796239749363 everyday     deepseek-claude  deepseek-anthropic deepseek-v4-pro               503      2ms       0/0
+1796239748980 everyday     deepseek-claude  openrouter   deepseek/deepseek-v4-pro      200      8ms    5000/40
+1796239748967 everyday     deepseek-claude  deepseek-anthropic deepseek-v4-pro               503      6ms       0/0
+```
+
+(Requests in this log went to a local test server, hence the short times.) A paused provider is marked on the
+route's chain with the time until it is tried again, and on the Providers table as an open breaker:
+
+![The Routes card with DeepSeek (Anthropic format) paused, retry in 1 minute, and OpenRouter serving](https://github.com/abushanab-net/HarnessManager/wiki/images/routing/routes-paused.png)
+
+![The Providers table with the breaker of DeepSeek (Anthropic format) open after 3 failures](https://github.com/abushanab-net/HarnessManager/wiki/images/routing/providers-paused.png)
+
+## Undo it
+
+```text
+$ hrm route remove everyday
+error: account deepseek-claude still uses route everyday
+
+$ hrm remove deepseek-claude
+Removed deepseek-claude
+
+$ hrm route remove everyday
+Removed route everyday
+```
+
+A route that an account uses cannot be removed, and an account's route cannot be changed after it is created.
+Remove the account first (its folder stays unless you add `--delete-home`), then the route. In the app,
+**Remove…** on the route asks for confirmation and then shows the same refusal in the notice bar:
+
+![The notice bar after Remove on a route in use: account deepseek-claude still uses route everyday](https://github.com/abushanab-net/HarnessManager/wiki/images/routing/remove-route-refused.png)
+
+To change the order or the providers of a route, add it again with the same id: `hrm route add` replaces a
+route with the same id.
+
+## If it does not work
+
+| What you see | Cause and fix |
+|---|---|
+| `error: no provider named 'nope'` | A provider in `--providers` does not exist. `hrm provider list` shows the ids |
+| `error: choose at least one provider` | `--providers` is empty |
+| `error: mode must be failover or aggregate` | `--mode` takes only those two |
+| `error: no route named 'nope'` | `hrm add --route` names a route that does not exist |
+| `error: OpenCode cannot be routed` | Only Claude Code, Codex and Pi can be routed |
+| The tool reports "no key for openrouter is saved on this computer; add it under API keys & routing" | Every provider was skipped or failed, the last one for lack of a key. Add the key on this computer, or turn on key sync |
+| The tool gets the first provider's error (a 503, say) although the next provider works | The next provider was skipped, most often for a missing key on this computer. The tool gets the last refusal a provider sent. Check the Key column on the Providers table |
+| The tool reports "deepseek-anthropic is paused after repeated failures" | Every provider of the route is paused or failed. Wait for the probe, or fix the provider |
+| The tool reports a 400 at once, with no failover | The request itself was refused ("prompt is too long" and the like). The next provider would refuse it too |
+| The tool reports "&lt;provider&gt; stopped mid-answer: ..." | The provider broke off a streamed answer. A stream that has started cannot move to another provider; ask again |
+| A provider stays "paused" on the page after it recovered | The page shows the last state the router wrote. It changes with the next request that reaches the provider |

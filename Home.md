@@ -22,6 +22,7 @@ computers.
 | See how much of each limit is used and when it frees up | [Monitor utilization](https://github.com/abushanab-net/HarnessManager/wiki/Monitor-utilization) |
 | Start the right account from a terminal, before a limit stops you | [Work from the command line](https://github.com/abushanab-net/HarnessManager/wiki/Work-from-the-command-line) |
 | Run Claude Code or Codex against models you host yourself | [Claude Code and Codex on your own model gateway](https://github.com/abushanab-net/HarnessManager/wiki/Claude-Code-and-Codex-on-your-own-model-gateway) |
+| Send pay-per-use accounts to other providers, with a fallback when one fails or one model list across them | [Routing: the local router](https://github.com/abushanab-net/HarnessManager/wiki/Routing) |
 | Read and resume sessions from every computer you work on | [Sessions across your computers](https://github.com/abushanab-net/HarnessManager/wiki/Sessions-across-your-computers) |
 | Save an API key once and have it on your other computers | [Sync API keys between your computers](https://github.com/abushanab-net/HarnessManager/wiki/Sync-API-keys-between-your-computers) |
 | Know which tool is outdated, and update it | [Keep your tools up to date](https://github.com/abushanab-net/HarnessManager/wiki/Keep-your-tools-up-to-date) |
@@ -43,5 +44,5 @@ The screenshots in these guides show sample data: made-up accounts, projects and
 - It does not raise or work around any plan limit. It shows where the room is and starts the account you
   choose.
 - Costs are valued at API list prices. For a subscription that is the value of what you used, not a bill.
-- What each tool supports differs. The [table in the README](https://github.com/abushanab-net/HarnessManager#supported-tools) says which tool has limits,
-  API-key accounts and routing.
+- What each tool supports differs. The [table in the README](https://github.com/abushanab-net/HarnessManager#supported-tools) says which tool has limits
+  and API-key accounts; [Routing](https://github.com/abushanab-net/HarnessManager/wiki/Routing#which-tools-can-be-routed) says which can be routed.
