@@ -25,4 +25,5 @@
 **Project**
 
 - [Releases](https://github.com/abushanab-net/HarnessManager/releases)
+- [Known limits](https://github.com/abushanab-net/HarnessManager/wiki/Known-limits)
 - [README](https://github.com/abushanab-net/HarnessManager#readme)

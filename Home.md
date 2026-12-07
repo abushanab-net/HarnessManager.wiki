@@ -46,3 +46,4 @@ The screenshots in these guides show sample data: made-up accounts, projects and
 - Costs are valued at API list prices. For a subscription that is the value of what you used, not a bill.
 - What each tool supports differs. The [table in the README](https://github.com/abushanab-net/HarnessManager#supported-tools) says which tool has limits
   and API-key accounts; [Routing](https://github.com/abushanab-net/HarnessManager/wiki/Routing#which-tools-can-be-routed) says which can be routed.
+- What it does not do yet, or cannot do, is listed with the reason and a workaround in [Known limits](https://github.com/abushanab-net/HarnessManager/wiki/Known-limits).
