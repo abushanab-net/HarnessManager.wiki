@@ -86,8 +86,9 @@ deepseek/deepseek-v4-pro answered in 1.4 s
 else. The key is asked for after the other values are checked; in a script set `HRM_API_KEY` instead.
 `hrm provider list --json` prints the list as JSON.
 
-Unlike the app, `hrm provider add` saves the provider without trying it. Run `hrm provider test <id>` right
-after: it asks the first model for a few tokens with the saved key, the way the router would. With no models
+Like the app, `hrm provider add` tries the provider before it saves it, and saves nothing when the test fails
+(`--no-test` saves it anyway, for a provider that is offline right now). `hrm provider test <id>` runs the same test
+later, with the saved key: it asks the first model for a few tokens with the saved key, the way the router would. With no models
 listed it asks the model list instead and says "The endpoint answered; no model was tried, since none is
 listed".
 
@@ -150,5 +151,6 @@ id. Until then it waits in the vault.
 | Key **Missing** on the Providers table | The key is not on this computer. Add the provider again with the key, or turn on key sync |
 | Requests fail with "no key for openrouter is saved on this computer; add it under API keys & routing" | The same, seen by the tool |
 
-The test asks Chat Completions or Messages. It does not ask `/responses`, so a passing test does not prove that
-Codex can use the provider (see [Codex through the router](https://github.com/abushanab-net/HarnessManager/wiki/Routing-Codex-through-the-router)).
+For an OpenAI-format provider the test also asks `/responses` and adds what it found: "it also serves /responses,
+so Codex can use it", or "it does not serve /responses, so Codex cannot use it (Claude Code can)". The second is not
+a failure: the provider is still added, for Claude Code (see [Codex through the router](https://github.com/abushanab-net/HarnessManager/wiki/Routing-Codex-through-the-router)).

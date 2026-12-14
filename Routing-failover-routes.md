@@ -49,9 +49,6 @@ breaker ("deepseek-anthropic answers again; the router uses it once more."), ano
 
 ![A provider on a failover route: serving until three failures in a row pause it for 60 seconds; the first request after that is a probe that closes the breaker when it answers](https://github.com/abushanab-net/HarnessManager/wiki/images/routing/breaker-states.png)
 
-The one-line description under a failover route on the page says a provider is skipped after it "fails five
-times in a row"; the router itself pauses it after three.
-
 ## Set it up in the app
 
 1. Open **Library › API keys & routing** and press **Add route**.

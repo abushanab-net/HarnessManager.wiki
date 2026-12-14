@@ -122,7 +122,8 @@ Set it in one of three places, all on the account:
 - its **Overview** tab, where the **Limits** card of a routed account has a **Daily spend cap…** button that
   opens the Settings tab.
 
-Empty or 0 removes it. There is no `hrm` command for it.
+Empty or 0 removes it. From a terminal, `hrm router cap <account> 20` sets it, `hrm router cap <account>` shows the cap
+and what was spent today, and `hrm router cap <account> 0` removes it.
 
 Once set, the account's row on **Accounts** shows a **Daily cap** state and a meter of what is left, with "≈ $1.20
 of $5.00 today, the cap resets in 9 h 12 m" under it. Without a cap a routed row says "no daily cap" instead.

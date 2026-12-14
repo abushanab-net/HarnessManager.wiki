@@ -189,7 +189,8 @@ A computer that shows a red **No recovery key** pill on the hub's row joined but
 ## One way to sync at a time
 
 Here's the rule that trips people up. A computer syncs through **the folder or the hub**, never both. Joining a hub
-switches that computer from the folder to the hub; choosing a folder switches it back. The **direct connection** is
+switches that computer from the folder to the hub; choosing a folder switches it back, and the hub row then reads
+"joined, not in use" with a **Use the hub** button that goes back without a new code. The **direct connection** is
 different: it's a separate switch, **Connect directly**, and it runs alongside either one.
 
 Whatever you switch to, nothing is lost. Each computer's history is a journal, and the journal is the same on every

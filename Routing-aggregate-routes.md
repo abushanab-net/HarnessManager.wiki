@@ -56,8 +56,8 @@ lists it, and otherwise its own first model.
 ![How an aggregate route picks a provider: an hm-provider--model id goes to that provider, a provider outside the route is a 404, and a plain model id goes to the default provider](https://github.com/abushanab-net/HarnessManager/wiki/images/routing/aggregate-flow.png)
 
 A provider's breaker is not consulted on an aggregate route: a provider paused after failures elsewhere still
-gets the requests its models name here. Its failures here do count, though, so a provider that fails on an
-aggregate route can be paused for the failover routes that share it.
+gets the requests its models name here. Its failures here don't count toward the breaker either, so trouble on an
+aggregate route never pauses a provider for the failover routes that share it.
 
 ## Set it up in the app
 

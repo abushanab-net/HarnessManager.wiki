@@ -72,8 +72,8 @@ Sessions start with **Skip permission prompts** on by default (see
 Claude Code doesn't ask before each command and what reaches the phone is mostly questions. If you want to approve
 commands from the phone, turn that setting off.
 
-The Control grant's description says "reply and Stop" too, but the computer refuses both from a phone for now:
-"Reply and Stop from a phone are not available yet". Today a phone answers requests only.
+Control covers answering requests only. Replying to a session and stopping it from a phone are not available yet,
+and the grant's description says so.
 
 ## Revoke a phone
 
@@ -92,7 +92,7 @@ it again.
 - **The phone does not group sessions into families yet.** Every session is its own row on the phone, sub-agents
   included. The computer already sends what the phone needs; the phone app has yet to use it
   ([KL-10](https://github.com/abushanab-net/HarnessManager/wiki/Known-limits)).
-- **Pairing through your hub is experimental and off by default,** even though the dialog mentions it. Pair over your
+- **Pairing through your hub is experimental and off by default,** and the pairing dialog mentions the hub only when it is on. Pair over your
   network or VPN, or turn it on with `hrm settings phones_via_hub true`.
 
 ## From the command line

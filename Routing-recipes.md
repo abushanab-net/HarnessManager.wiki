@@ -72,8 +72,9 @@ midnight", and the app records "work-api reached its $20.00 daily cap. The route
   computer never downloaded the catalog (no internet when Harness Manager refreshed it), there is nothing to
   count with and the cap never triggers.
 - The cap is checked before each request, so the request that crosses $20 still finishes.
-- The cap counts the requests that went through this computer's router. On a second computer with the same
-  account, that computer counts its own day.
+- The cap is one budget for the account, not one per computer: each computer's router adds what the account's
+  sessions on your other computers spent, as their usage syncs in (within minutes). Spend from the last few
+  minutes on another computer may not be counted yet.
 - On that second computer the key is **Missing** until you add it there or turn on
   [key sync](https://github.com/abushanab-net/HarnessManager/wiki/Sync-API-keys-between-your-computers).
 

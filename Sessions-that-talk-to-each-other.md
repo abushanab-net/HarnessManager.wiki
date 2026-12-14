@@ -90,7 +90,7 @@ its own:
 | Tool | What the agent does with it |
 |---|---|
 | `family` | Sees how each related session is doing: tool, account, computer, state, what it last asked and answered, its last report and its unread messages. |
-| `send` | Sends a message to a session of its family: `parent`, or a session as `family` lists it, with the computer's name in front for another computer. |
+| `send` | Sends a message to a session of its family: `parent`, or a session as `family` lists it, with the computer's name in front for another computer (without it, the message still goes to the computer the session lives on). |
 | `inbox` | Lists the messages of the last day it has not acknowledged. New ones arrive by themselves, so it never needs to poll. |
 | `ack` | Marks a message handled. |
 | `report` | Tells the family how far it got: a short status and, if it wants, the milestone reached. |

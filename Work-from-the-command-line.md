@@ -128,7 +128,7 @@ and account sync, `hrm ring show` prints the recovery key, and `hrm phones` pair
 |---|---|
 | Accounts | `hrm add`, `hrm login`, `hrm remove` (`--delete-home` also deletes its folder), `hrm key set` / `delete`, `hrm init` |
 | MCP servers, skills, prompts | `hrm mcp …`, `hrm skills …`, `hrm prompts …`, `hrm sync` ([Library](https://github.com/abushanab-net/HarnessManager/wiki/Share-MCP-servers-skills-and-prompts)) |
-| Routing | `hrm provider …`, `hrm route …`, `hrm router status` / `log` / `models` ([Routing](https://github.com/abushanab-net/HarnessManager/wiki/Routing)) |
+| Routing | `hrm provider …`, `hrm route …`, `hrm router status` / `log` / `models` / `cap` ([Routing](https://github.com/abushanab-net/HarnessManager/wiki/Routing)) |
 | Settings | `hrm settings` lists them; `hrm settings <key> <value>` changes one |
 | The tools | `hrm harnesses`: the supported tools and which are installed |
 | Safety | `hrm backup`, `hrm restore`, `hrm archive`, `hrm secrets check`, `hrm cleanup`, `hrm index status` |

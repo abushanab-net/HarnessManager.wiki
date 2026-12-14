@@ -59,8 +59,9 @@ account skips the Anthropic-format provider and goes straight to `team-gw`.
 
 ## Set it up in the app
 
-1. Add the provider under **Library › API keys & routing › Add provider**. The test the dialog runs asks Chat
-   Completions, not `/responses`, so a passing test does not yet prove that Codex can use the provider.
+1. Add the provider under **Library › API keys & routing › Add provider**. The test the dialog runs also asks
+   `/responses`, and its answer ends with whether Codex can use the provider. "it does not serve /responses, so
+   Codex cannot use it" means this provider is for Claude Code only.
 2. Add the route there with **Add route**, with OpenAI-format providers ticked.
 3. **Accounts › Add account**, choose **Codex** and **Routed**, type a **Name**, choose the **Route**, type the
    **Model** (or leave it empty for the first model of the route's first provider), and press **Create**.
@@ -71,8 +72,8 @@ then also removes Codex's `client_metadata` from each request.
 ## Check that it works
 
 Start the account, ask something, and look for the account in `hrm router log` or under **Recent requests
-through the router**. A row with status 200 and the provider's id means the provider served `/responses`. This
-first real request is the check that counts for Codex: the provider test does not try `/responses`.
+through the router**. A row with status 200 and the provider's id means the provider served `/responses`. The
+provider test already asked `/responses` once; this first real request shows it working for your account.
 
 ## Undo it
 
