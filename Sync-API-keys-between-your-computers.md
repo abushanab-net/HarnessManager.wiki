@@ -9,7 +9,7 @@ hand them to anyone who can read that folder. Harness Manager's journal makes th
 the other computers keep copies, so a key written there could never be taken back. **Sync API keys** (version
 1.15.0 and newer) lets keys travel, sealed with a key that only you carry from one computer to the next.
 
-![How an API key travels: WORKSTATION seals its keys with the vault key into vault.bin, the folder, the hub or the direct connection carry it as ciphertext, and LAPTOP opens it with the same vault key](https://github.com/abushanab-net/HarnessManager/wiki/images/docs/key-travel.png)
+![How an API key travels: WORKSTATION seals its keys with the vault key into vault.bin, the folder, the hub or the direct connection carry it as ciphertext, and LAPTOP opens it with the same vault key](https://github.com/abushanab-net/HarnessManager/wiki/images/computers/key-travel.png)
 
 ## How it works
 
@@ -29,36 +29,42 @@ the other computers keep copies, so a key written there could never be taken bac
 - **The computers already sync.** A shared folder, a hub or the direct connection, set up on the Computers page:
   see [Sessions across your computers](https://github.com/abushanab-net/HarnessManager/wiki/Sessions-across-your-computers).
 - **The other computer has the same account.** A key belongs to one account and lands only on a computer that
-  has that account. The simple way is to share the account list: Settings › Account list, a path in a OneDrive
-  folder both computers sync. Two separate accounts that happen to have the same name never overwrite each
+  has that account. The simple way is account sync: share the account on the first computer, then press **Bring
+  accounts…** on the other computer's **Accounts** page (see
+  [Sessions across your computers](https://github.com/abushanab-net/HarnessManager/wiki/Sessions-across-your-computers#bring-your-accounts-to-a-new-computer)).
+  Sharing the whole account list through a folder works too: **Settings › Connections › Account list**, a path in
+  a OneDrive folder both computers sync. Two separate accounts that happen to have the same name never overwrite each
   other's key. A router provider's key needs a provider with the same id on the other computer.
-- **A hub you host runs 1.15.0 or newer.** An older hub is skipped, and keys still travel through the folder and
-  the direct connection.
+- **A hub you host runs 1.15.0 or newer.** An older hub is skipped, and keys still travel through the direct
+  connection, and through the folder for computers on one. Updating a hub is two commands:
+  see [Host your own hub](https://github.com/abushanab-net/HarnessManager/wiki/Host-your-own-hub#keep-it-running).
 
 ## Set it up on two computers
 
-![The steps: turn it on on WORKSTATION, save the vault key that is shown once, type it on LAPTOP, and the keys arrive at the next sync round](https://github.com/abushanab-net/HarnessManager/wiki/images/docs/key-setup.png)
+![The steps: turn it on on WORKSTATION, save the vault key that is shown once, type it on LAPTOP, and the keys arrive at the next sync round](https://github.com/abushanab-net/HarnessManager/wiki/images/computers/key-setup.png)
 
-1. On the first computer, open **Computers** and turn on **Sync API keys**. Leave the field empty and press
-   **Turn on**.
+1. On the first computer, open **Settings › Computers and sync** and turn on **Sync API keys**, the last switch
+   under **How your computers sync**. Leave **Vault key from another computer** empty and press **Turn on**.
 
-   ![The Sync API keys dialog, with an empty field for a vault key from another computer](https://github.com/abushanab-net/HarnessManager/wiki/images/docs/keys-on.png)
+   ![The Sync API keys dialog over the Computers page: account API keys and router provider keys go to your other computers sealed with a vault key, an empty field Vault key from another computer, and Turn on](https://github.com/abushanab-net/HarnessManager/wiki/images/computers/keys-on.png)
 
 2. The vault key is shown once. Save it in your password manager. With the vault key and a copy of a vault,
    anyone can read your keys, so treat it like a password.
 
-   ![The vault key, eight groups of four characters, shown once](https://github.com/abushanab-net/HarnessManager/wiki/images/docs/vault-key.png)
+   ![The Your vault key dialog: this computer made the vault key, eight groups of four characters, and the button I saved it in my password manager](https://github.com/abushanab-net/HarnessManager/wiki/images/computers/vault-key.png)
 
-3. On the other computer, turn on **Sync API keys**, type the vault key and press **Turn on**.
-4. The keys arrive at the next sync round, or straight away with **Sync now**. The row says how many keys the
+3. On the other computer, turn on **Sync API keys**, type the vault key in **Vault key from another computer** and
+   press **Turn on**.
+4. The keys arrive at the next sync round, or straight away with **Sync now** (in the menu under the computer name at
+   the top left). The row says how many keys the
    vault holds and how many are waiting for their account or provider.
 
-   ![The Sync API keys row on the Computers page: on, with one key in the vault](https://github.com/abushanab-net/HarnessManager/wiki/images/docs/keys-row.png)
+   ![The Sync API keys row at the bottom of How your computers sync: on, with 2 keys in the vault and a ⋯ button beside the switch](https://github.com/abushanab-net/HarnessManager/wiki/images/computers/keys-row.png)
 
-The **⋯** next to the switch lists the keys in the vault, by name and never by value. From there you can also
-show the vault key again, type another one, or make a new one.
+The **⋯** next to the switch has **Keys in the vault…**, which lists them by name and never by value, and **Show the
+vault key…**, **Enter another vault key…** and **Make a new vault key…**.
 
-![Keys in the vault: each key's kind, its name, and whether it is on this computer](https://github.com/abushanab-net/HarnessManager/wiki/images/docs/vault-list.png)
+![The Keys in the vault dialog: the account team-plain and the provider openrouter, both Here, and a note that a key waits while its account or provider is not on this computer](https://github.com/abushanab-net/HarnessManager/wiki/images/computers/vault-list.png)
 
 ## An example: an office workstation and a laptop
 
@@ -116,13 +122,16 @@ A lost computer still holds every key it received, and nothing can take them bac
 1. On a computer you still have, open **⋯ › Make a new vault key** (`hrm computers keys rotate`), and type the
    new key on each computer that keeps key sync. Until you do, they go on sealing with the old key, which the
    lost computer has.
-2. Forget the lost computer on the Computers page, and remove it from the hub if you use one.
+2. Forget the lost computer on the Computers page (its **⋯ › Forget…**), and if you use a hub, remove it there with
+   the admin token: see [Leave a hub](https://github.com/abushanab-net/HarnessManager/wiki/Host-your-own-hub#leave-a-hub).
 3. Replace at each provider every key that **Keys in the vault** lists.
 
 ## What it does not do
 
 - **Logins don't travel.** Subscription sign-ins stay on each computer: sign in there.
-- **MCP server values don't travel.** The env and header values of MCP servers stay on each computer.
+- **MCP server values travel only for a server you share.** The env and header values of an MCP server you share
+  from Library come through the vault, and only to a computer that brought that server or shares it too. Every other MCP server's
+  values stay on each computer. Emptying a value later doesn't empty it on the others; empty it there too.
 - **Turning it off doesn't delete anything.** New keys stop arriving, and the keys already saved stay. The vault
   key and `vault.bin` stay too, so turning it back on continues where it stopped.
 - **It is off by default,** on every computer, and turns on only where you turn it on.

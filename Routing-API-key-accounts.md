@@ -1,20 +1,27 @@
-An API-key account is the simplest way to pay per token: one key, one endpoint, one tool. Harness Manager
-keeps the key in the system's credential store (Windows Credential Manager, the Keychain or the Secret
-Service), and only the launched tool gets it. Whether the router is involved depends on two settings of the
-account, its **endpoint** and its **opening line**, and you never pick it yourself.
+An API-key account is the simplest way to pay per token: one key, one endpoint, one tool. Say your team lead
+gives you an Anthropic API key for the `shop-api` work, and you want Claude Code to use it while your personal
+Max plan stays untouched. You add one API-key account, paste the key, and start it. Harness Manager keeps the
+key in the system's credential store (Windows Credential Manager, the Keychain or the Secret Service), and
+only the launched tool gets it.
+
+Whether the router is involved depends on two settings of the account, its **endpoint** and its **opening
+line**, and you never pick it yourself.
 
 | The account has | Its requests go | What the tool receives |
 |---|---|---|
 | No endpoint, opening line kept | Straight to the vendor (Anthropic for Claude Code, OpenAI for Codex) | The key itself |
 | An endpoint of its own, or an opening line removed or replaced | Through the local router, as the route `~` | The router's address and the router token; the key stays in the store |
 
-This page covers both. For a gateway of your own with screenshots of every field, see
+This page covers both. For a gateway of your own, see
 [Claude Code and Codex on your own model gateway](https://github.com/abushanab-net/HarnessManager/wiki/Claude-Code-and-Codex-on-your-own-model-gateway).
 
-**When it is the wrong choice.** One account sees one endpoint. If you want a second provider when the first
-fails, or one model list across providers, add [providers](https://github.com/abushanab-net/HarnessManager/wiki/Routing-providers)
-and a [failover](https://github.com/abushanab-net/HarnessManager/wiki/Routing-failover-routes) or
-[aggregate](https://github.com/abushanab-net/HarnessManager/wiki/Routing-aggregate-routes) route instead.
+**When it is the wrong choice.** One API-key account sees one endpoint, and it cannot have a daily spend cap:
+only routed accounts can. If you want a ceiling on what the key spends per day, a second provider when the
+first fails, or one model list across providers, put the key on a
+[provider](https://github.com/abushanab-net/HarnessManager/wiki/Routing-providers) and use a routed account
+instead. The recipe
+[A company API key with a daily cap of $20](https://github.com/abushanab-net/HarnessManager/wiki/Routing-recipes#a-company-api-key-for-claude-code-with-a-daily-cap-of-20)
+walks through it.
 
 ## Before you start
 
@@ -23,6 +30,18 @@ and a [failover](https://github.com/abushanab-net/HarnessManager/wiki/Routing-fa
   directly in the OpenAI completions format; they never use the router.
 
 ## A key straight to the vendor
+
+### In the app
+
+1. Open **Accounts** and press **Add account**.
+2. Under **Tool** choose **Claude Code** (or **Codex**), and under **Account kind** choose **API key**.
+3. Type a **Name**, for example `team-ci`, and paste the **API key**. Leave **Endpoint** and **Model** empty
+   (the vendor's own API and its default model) and **Opening line** on "The tool's own".
+4. Press **Create**.
+
+The dialog shows the matching command under **CLI equivalent** as you type, and the folder the account gets
+(`~\.claude-team-ci` for Claude Code). The new row on **Accounts** says **API key** under the name and
+**Pay per use** as its state, with what it spent today at list prices: "≈ $0.42 today, billed per token".
 
 ### From the command line
 
@@ -33,21 +52,20 @@ Added team-ci (Claude Code) at C:\Users\you\.claude-team-ci
 ```
 
 For Codex add `--harness codex`. In a script, set `HRM_API_KEY` instead of typing the key. Start it with
-`hrm run team-ci` (this console) or `hrm start team-ci` (a new terminal).
-
-### In the app
-
-1. Open **Accounts** and press **Add account**.
-2. Choose the tool, and **API key** as the account kind.
-3. Type a **Name** and paste the **API key**. Leave **Endpoint** empty and **Opening line** on "The tool's own".
-4. Press **Create**.
-
-![The Add account dialog for a Claude Code API-key account: name team-ci, the key, no endpoint](https://github.com/abushanab-net/HarnessManager/wiki/images/routing/add-account-api-key.png)
+`hrm run team-ci` (this console) or `hrm start team-ci` (a new terminal), or **Start** on its row.
 
 ## An endpoint of your own, through the router by itself
 
 Give the account a base URL, an opening line to remove or replace, or both. Claude Code's base URL stops before
 `/v1`; Codex's ends in `/v1`.
+
+In the app, fill **Endpoint** and **Model** in the same dialog, and choose **Opening line**. With **Replaced
+with**, type the text in **Replacement** first; **Create** refuses an empty one ("Type the replacement line
+first."):
+
+![The Add account dialog for a Claude Code API-key account named team-plain: the key typed, Endpoint and Model left empty, Opening line set to Replaced with and the replacement You are a coding assistant., and the strip Type the replacement line first. at the top](https://github.com/abushanab-net/HarnessManager/wiki/images/routing/add-account-api-key.png)
+
+From the command line:
 
 ```text
 $ hrm add gw-claude --api-key --base-url http://gateway.lan:8080 --model qwen3-coder --intro "You are a coding assistant."
@@ -64,10 +82,9 @@ removes the tool's own ids from each request (Claude Code's billing line and `me
 `client_metadata`). An opening line changed on a vendor key with no base URL sends that account through the
 router too, to the vendor's own API.
 
-In the app, fill **Endpoint** and **Model** in the same dialog, and choose **Opening line**. The account's
-**Settings** tab changes them later; the change applies the next time the account starts.
-
-![The API key section of an account's Settings tab: Replace key, Base URL and Model](https://github.com/abushanab-net/HarnessManager/wiki/images/routing/own-endpoint-settings.png)
+The account's **Settings** tab changes all of it later: the **API key** section holds **New API key** with
+**Replace key**, and **Base URL** and **Model** with **Save**; the **How the tool names itself** section holds
+the opening line. A change applies the next time the account starts.
 
 ### What the router does for such an account
 
@@ -87,8 +104,8 @@ In the app, fill **Endpoint** and **Model** in the same dialog, and choose **Ope
 ## Check that it works
 
 Start the account and ask the tool something. For a key straight to the vendor there is nothing on the router's
-side. For an account through the router, the request shows up in the log with the route `~` and the provider
-`~<account>`:
+side; the account's row and page count its tokens once the tool has written them. For an account through the
+router, the request also shows up in the router's log with the route `~` and the provider `~<account>`:
 
 ```text
 $ hrm router log --limit 1
@@ -96,16 +113,17 @@ $ hrm router log --limit 1
 ```
 
 The columns are the time (epoch milliseconds), route, account, provider, model, status, duration, and input and
-output tokens. The same rows are under **Recent requests through the router** on the API keys & routing page.
+output tokens. The same rows are under **Recent requests through the router** in **Library › API keys &
+routing**.
 
 ## Change the key or undo it
 
 | To | Command | In the app |
 |---|---|---|
-| Replace the key | `hrm key set <account>` | Account › Settings › **Replace key** |
+| Replace the key | `hrm key set <account>` | Account › **Settings** › **Replace key** |
 | Delete the saved key | `hrm key delete <account>` | |
 | Remove the account | `hrm remove <account>` (add `--delete-home` to delete its folder too) | The account's **⋯** › **Remove…** |
-| Go back to the vendor directly | No command: use the app | Account › Settings: clear **Base URL**, set **Opening line** to "The tool's own" |
+| Go back to the vendor directly | No command: use the app | Account › **Settings**: clear **Base URL**, set **Opening line** to "The tool's own" |
 
 With [key sync](https://github.com/abushanab-net/HarnessManager/wiki/Sync-API-keys-between-your-computers) on,
 a replaced or deleted key is replaced or deleted on your other computers too.
@@ -115,7 +133,7 @@ a replaced or deleted key is replaced or deleted on your other computers too.
 | What you see | Cause and fix |
 |---|---|
 | ``error: no API key saved for 'team-ci'. Run `hrm key set team-ci`.`` | The key is not in this computer's credential store, for example on a second computer. Save it, or turn on key sync |
-| `error: enter the API key` | `hrm add --api-key` got an empty key |
+| `error: enter the API key`, or "Paste the API key first." in the dialog | The key field was empty |
 | `error: a subscription login never passes through the router, so the line its tool names itself with cannot be changed` | `--intro` on an account without `--api-key` or `--route` |
 | `error: 'pi-key' needs a model: hrm add pi-key --model <id>` or `needs the endpoint's base URL (--base-url)` | Pi API-key accounts need both. Remove the account and add it again with them |
 | 401 "Missing or invalid API key" from the endpoint | The key is wrong or was replaced at the endpoint. Use **Replace key** |

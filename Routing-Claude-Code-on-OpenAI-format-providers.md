@@ -4,6 +4,11 @@ gateways. The two formats carry the same ideas (a system prompt, turns, tool cal
 shapes, so Claude Code cannot talk to such a provider by itself. The router converts in both directions: a
 Claude Code account on a route with an `openai` provider works as it would on Anthropic's API.
 
+A typical case: you have an OpenRouter account with credit on it, and you want Claude Code to work on
+`shop-api` with an open model from OpenRouter's list. OpenRouter speaks Chat Completions, Claude Code speaks
+Messages, and the router stands in the middle translating, so you put OpenRouter on a route, add a routed
+Claude Code account, and start it like any other.
+
 Pi's routed accounts send the same Messages format to the router, so everything here applies to Pi as well.
 
 **When it is the wrong choice.** When the provider also offers an Anthropic-format endpoint, use that one.
@@ -49,8 +54,9 @@ On the way back:
    Added provider deepseek
    ```
 
-   In the app: **Setup › API keys & routing › Add provider**, Provider **DeepSeek**, type the models, paste the
-   key (see [Add and remove router providers](https://github.com/abushanab-net/HarnessManager/wiki/Routing-providers)).
+   In the app: **Library › API keys & routing › Add provider**, Provider **DeepSeek**, type the models, paste
+   the key, and leave **Test the connection before adding** on: DeepSeek is asked for a few tokens before the
+   provider is saved (see [Add and remove router providers](https://github.com/abushanab-net/HarnessManager/wiki/Routing-providers)).
 
 2. Put it on a route, alone or behind another provider:
 
@@ -66,7 +72,8 @@ On the way back:
    Added ds-claude (Claude Code) at C:\Users\you\.claude-ds-claude
    ```
 
-   In the app: **Accounts › Add account**, Claude Code, **Routed**, choose the route, type the model.
+   In the app: **Accounts › Add account**, Claude Code, **Routed**, choose the route, type the model. Left
+   empty, the account starts with the provider's first model, here `deepseek-flash`.
 
 4. Start it with `hrm run ds-claude`, or **Start** on its row.
 
@@ -76,9 +83,8 @@ so the same request can go out as Messages to the first provider and as Chat Com
 
 ## Check that it works
 
-Ask something in the tool, then look at the log or at **Recent requests through the router**:
-
-![Recent requests through the router: deepseek-claude on route everyday, mostly DeepSeek (Anthropic format), and two answers from OpenRouter after a 503](https://github.com/abushanab-net/HarnessManager/wiki/images/routing/recent-requests.png)
+Ask something in the tool, then look at `hrm router log` or at **Recent requests through the router** in
+**Library › API keys & routing**: a row with your account, the route, `deepseek`, status 200 and the tokens.
 
 The token count in the log includes cache reads. A request that DeepSeek answered with 5,000 prompt tokens, 4,096
 of them cache hits, is kept as 904 input tokens and 4,096 cache reads, and priced that way.

@@ -1,11 +1,34 @@
-Sometimes the question is not which provider is up, but which model fits the task. You may want GLM through
-OpenRouter for one job and DeepSeek's own API for the next, without a separate account for each. An
-**aggregate route** merges its providers' models into one list. Every model id names its provider, so the model
-you pick in the tool decides where the request goes.
+Sometimes the question is not which provider is up, but which model fits the task. You want GLM through
+OpenRouter for a refactor in `shop-api` and DeepSeek's own API for the quick fixes after it, and you don't want
+a separate account for each. An **aggregate route** merges its providers' models into one list. Every model id
+in that list names its provider, so the model you pick in the tool decides where the request goes.
 
-**When it is the wrong choice.** An aggregate route never falls back. When the provider a model belongs to
-fails, the tool gets that provider's error. If staying up matters more than choosing the model, use a
-[failover route](https://github.com/abushanab-net/HarnessManager/wiki/Routing-failover-routes).
+## What it does, and what it does not
+
+Let's be exact, because the word "aggregate" suggests more than it does.
+
+- **One model list.** The route offers every model of every provider on it, each with its provider's name in
+  front: `hm-openrouter--z-ai/glm-5`, `hm-deepseek--deepseek-flash`.
+- **One provider per request.** Each request goes to exactly one provider: the one its model id names. A model
+  id without that prefix goes to the route's default provider.
+- **No fallback.** When that provider fails, the tool gets its error. The router does not try another provider
+  on the route, even one that serves a similar model.
+- **No load balancing.** The router never shares requests between the providers to spread the load. If all
+  your sessions use `hm-openrouter--z-ai/glm-5`, OpenRouter gets every request and DeepSeek gets none, however
+  busy OpenRouter is.
+
+Load balancing would mean that the router itself decides, request by request, to send some to one provider and
+some to another, so no single one carries everything or hits its rate limit. Harness Manager has no such mode.
+What it supports instead:
+
+| You want | What works |
+|---|---|
+| Stay up when a provider fails | A [failover route](https://github.com/abushanab-net/HarnessManager/wiki/Routing-failover-routes): the same request moves to the next provider |
+| Share the work between two providers | Two routed accounts on two routes, and some sessions on each: see [Spread the work over two providers](https://github.com/abushanab-net/HarnessManager/wiki/Routing-recipes#spread-the-work-over-two-providers) |
+| Keep each provider's spend in check | One routed account per provider, each with its own **Daily spend cap** |
+| Choose the model per job, from several providers | This page: an aggregate route |
+
+![Three panels comparing the modes: failover sends every request to its first provider and to the second only after a failure; aggregate sends each model to its own provider; load balancing, greyed out, is not offered by the router](https://github.com/abushanab-net/HarnessManager/wiki/images/routing/modes-compared.png)
 
 ## Before you start
 
@@ -25,12 +48,35 @@ hm-deepseek--deepseek-flash
 hm-deepseek--deepseek-v4-pro
 ```
 
-The router also serves this list at `/r/mix/<account>/v1/models`. It takes the provider from
-the id and sends the provider the part after `--`. A model id without the `hm-` prefix goes to the route's
-**default provider**: the one set with `--default`, or else the first one. That provider gets the model as
-asked when it lists it, and otherwise its own first model.
+The router also serves this list to the tool at `/r/mix/<account>/v1/models`. It takes the provider from the id
+and sends the provider the part after `--`. A model id without the `hm-` prefix goes to the route's **default
+provider**: the one set with `--default`, or else the first one. That provider gets the model as asked when it
+lists it, and otherwise its own first model.
 
 ![How an aggregate route picks a provider: an hm-provider--model id goes to that provider, a provider outside the route is a 404, and a plain model id goes to the default provider](https://github.com/abushanab-net/HarnessManager/wiki/images/routing/aggregate-flow.png)
+
+A provider's breaker is not consulted on an aggregate route: a provider paused after failures elsewhere still
+gets the requests its models name here. Its failures here do count, though, so a provider that fails on an
+aggregate route can be paused for the failover routes that share it.
+
+## Set it up in the app
+
+1. Open **Library › API keys & routing** and press **Add route**.
+2. Type an **Id**, choose **One model list across providers** as the **Mode**, and tick the providers.
+3. Press **Add route**.
+
+The dialog has no field for the default provider: the first ticked provider is the default. To choose another
+one, use `hrm route add ... --default <id>`.
+
+On the Routes card the route carries the **aggregate** tag and the line "One model list from all its
+providers, converted between the Anthropic and OpenAI formats." The default provider says "default", and each
+other one shows the prefix its models carry ("hm-deepseek--… models"):
+
+![The API keys & routing tab with the route cheap: the aggregate tag, openrouter marked default, no account yet, and the line One model list from all its providers, converted between the Anthropic and OpenAI formats](https://github.com/abushanab-net/HarnessManager/wiki/images/routing/routing-page.png)
+
+Then add a **Routed** account on the route: **Accounts › Add account**, the tool, **Routed**, a **Name**, the
+**Route**, and in **Model** an id from the list (the field suggests the form, "e.g.
+hm-openrouter--z-ai/glm-5"). Left empty, the account starts with the default provider's first model.
 
 ## Set it up from the command line
 
@@ -60,22 +106,6 @@ when the route is added; a wrong one shows up only when a request needs it (see 
 
 The account's `--model` is the model the tool starts with. In Claude Code, `/model <id>` with an id from the list
 switches the session to another provider's model.
-
-## Set it up in the app
-
-1. Open **Setup › API keys & routing** and press **Add route**.
-2. Type an **Id**, choose **One model list across providers** as the **Mode**, and check the providers.
-3. Press **Add route**.
-
-![The Add route dialog: id mix, mode One model list across providers, OpenRouter and DeepSeek checked](https://github.com/abushanab-net/HarnessManager/wiki/images/routing/add-route-aggregate.png)
-
-The dialog has no field for the default provider: the first checked provider is the default. To choose another
-one, use `hrm route add ... --default <id>`.
-
-Then add a **Routed** account on the route, as for a failover route, with a model id from the list. On the
-Routes card the default provider says "default", and each other one shows the prefix its models carry:
-
-![The Routes card: mix as an aggregate route, OpenRouter marked default and DeepSeek with its hm-deepseek-- models](https://github.com/abushanab-net/HarnessManager/wiki/images/routing/routes.png)
 
 ## Check that it works
 

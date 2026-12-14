@@ -4,6 +4,14 @@ order. The router sends each request to the first one; when it fails, the same r
 and the tool only sees the answer. A provider that keeps failing is skipped for a minute, so later requests
 don't wait for it first.
 
+Let's take a real case. You run Claude Code on DeepSeek's Anthropic-format endpoint because it is cheap, and
+you keep an OpenRouter key for the day DeepSeek is overloaded. With a failover route `everyday` of
+`deepseek-anthropic → openrouter`, a 503 from DeepSeek sends the request to OpenRouter, and your session goes on.
+
+**What failover is not.** It is not load balancing. On a normal day every request goes to the first provider
+and the second one sees nothing. If you want work shared between two providers, see
+[Spread the work over two providers](https://github.com/abushanab-net/HarnessManager/wiki/Routing-recipes#spread-the-work-over-two-providers).
+
 **When it is the wrong choice.** Failover helps when providers fail for their own reasons: an outage, a rate
 limit, a refused key. It does not help when the request itself is the problem. A 400, 413 or 422 ("prompt is
 too long", a bad parameter) comes back to the tool at once, because the next provider would refuse the same
@@ -34,12 +42,34 @@ on a different model, possibly at a different price.
 
 ### When a provider keeps failing
 
-Each provider has a breaker. Three failures in a row pause it for 60 seconds, and the router records "deepseek-anthropic
-paused after 3 failures in a row." While it is paused, failover routes skip it. The first request after the 60
-seconds is a probe: an answer closes the breaker ("deepseek-anthropic answers again; the router uses it once
-more."), another failure pauses it again.
+Each provider has a breaker, a safety switch like the one in your fuse box. Three failures in a row pause the
+provider for 60 seconds, and the router records "deepseek-anthropic paused after 3 failures in a row." While it
+is paused, failover routes skip it. The first request after the 60 seconds is a probe: an answer closes the
+breaker ("deepseek-anthropic answers again; the router uses it once more."), another failure pauses it again.
 
 ![A provider on a failover route: serving until three failures in a row pause it for 60 seconds; the first request after that is a probe that closes the breaker when it answers](https://github.com/abushanab-net/HarnessManager/wiki/images/routing/breaker-states.png)
+
+The one-line description under a failover route on the page says a provider is skipped after it "fails five
+times in a row"; the router itself pauses it after three.
+
+## Set it up in the app
+
+1. Open **Library › API keys & routing** and press **Add route**.
+2. Type an **Id**, keep **Mode** on "Failover: try providers in order", and tick the providers. They are tried
+   top to bottom, in the order the list shows ("Checked in this order; failover tries them top to bottom.");
+   the dialog cannot reorder them. For another order, use the command line.
+3. Press **Add route**.
+4. Open **Accounts**, press **Add account**, choose the tool and **Routed** as the account kind.
+5. Type a **Name** and choose the **Route**. **Model** is optional: left empty, the account starts with the
+   first model of the route's first provider, and the tool is told that model's context window when the
+   provider reports it. A first provider with no models listed leaves the tool on its own default model.
+6. Press **Create**.
+
+The account shows on the Accounts page with "Routed · everyday" under its name. A routed account has no plan
+limits to read; until you give it a [daily spend cap](https://github.com/abushanab-net/HarnessManager/wiki/Routing-run-and-watch-the-router#cap-a-days-spend)
+its row says so. Here the routed account `capped`, on the route `cheap`, with a cap of $5:
+
+![The Accounts page with sample data: under Claude Code, the API-key account team-plain paying per use and the routed account capped, marked Routed · cheap, with a full $5.00 daily cap meter and the text about $0.00 of $5.00 today, the cap resets in 23 h 58 m](https://github.com/abushanab-net/HarnessManager/wiki/images/routing/accounts-cap.png)
 
 ## Set it up from the command line
 
@@ -58,37 +88,18 @@ Added deepseek-claude (Claude Code) at C:\Users\you\.claude-deepseek-claude
 $ hrm run deepseek-claude
 ```
 
-`--mode failover` is the default. `--model` is the model the tool starts with; without it the tool uses its
-own default model name; a provider that doesn't list it gets its own first model instead.
-`hrm route list --json` prints the routes as JSON. For Codex add `--harness codex`, for Pi `--harness pi` (Pi
-needs `--model`).
-
-## Set it up in the app
-
-1. Open **Setup › API keys & routing** and press **Add route**.
-2. Type an **Id**, keep **Mode** on "Failover: try providers in order", and check the providers. They are tried
-   top to bottom, in the order the list shows; the dialog cannot reorder them. For another order, use the
-   command line.
-3. Press **Add route**.
-
-![The Add route dialog: id everyday, failover mode, DeepSeek (Anthropic format) and OpenRouter checked](https://github.com/abushanab-net/HarnessManager/wiki/images/routing/add-route-failover.png)
-
-4. Open **Accounts**, press **Add account**, choose the tool and **Routed** as the account kind.
-5. Type a **Name**, choose the **Route**, type the **Model** and press **Create**.
-
-![The Add account dialog for a routed Claude Code account: name deepseek-claude, route everyday, model deepseek-v4-pro](https://github.com/abushanab-net/HarnessManager/wiki/images/routing/add-account-routed-claude.png)
-
-The account shows on the Accounts page with "Through route everyday" under its name. A routed account has no
-plan limits to read; its row says so.
-
-![Accounts with routed accounts: deepseek-claude through route everyday, mix-claude through route mix, codex-router through route codex-or](https://github.com/abushanab-net/HarnessManager/wiki/images/routing/accounts-routed.png)
+`--mode failover` is the default. `--model` is the model the tool starts with; without it the account starts
+with the first model of the route's first provider. A provider that doesn't list the model gets its own first
+model instead. `hrm route list --json` prints the routes as JSON. For Codex add `--harness codex`, for Pi
+`--harness pi` (Pi needs `--model`).
 
 ## Check that it works
 
-Start the account and ask something. The route's chain on the API keys & routing page shows which provider
-serves: the first one is "serving" and the others "standby" while the router runs.
-
-![The Routes card: everyday as DeepSeek (Anthropic format) serving, then OpenRouter on standby](https://github.com/abushanab-net/HarnessManager/wiki/images/routing/routes.png)
+Start the account and ask something. The route's chain on the API keys & routing tab shows which provider
+serves: while the router runs, the first provider says "serving" and the others "standby". A paused provider
+says "paused" with the time until it is tried again, the next one takes over as "serving", and the Providers
+table shows its breaker as **Open** with the number of failures. The **Failovers** and **Paused providers**
+numbers on the Local router card count them.
 
 The log has one row per attempt. Here the first provider was down: three requests each show its 503 followed
 by the answer from OpenRouter, and the fourth goes to OpenRouter directly, because the first provider is paused:
@@ -104,12 +115,7 @@ $ hrm router log --limit 7
 1796239748967 everyday     deepseek-claude  deepseek-anthropic deepseek-v4-pro               503      6ms       0/0
 ```
 
-(Requests in this log went to a local test server, hence the short times.) A paused provider is marked on the
-route's chain with the time until it is tried again, and on the Providers table as an open breaker:
-
-![The Routes card with DeepSeek (Anthropic format) paused, retry in 1 minute, and OpenRouter serving](https://github.com/abushanab-net/HarnessManager/wiki/images/routing/routes-paused.png)
-
-![The Providers table with the breaker of DeepSeek (Anthropic format) open after 3 failures](https://github.com/abushanab-net/HarnessManager/wiki/images/routing/providers-paused.png)
+(Requests in this log went to a local test server, hence the short times.)
 
 ## Undo it
 
@@ -126,9 +132,7 @@ Removed route everyday
 
 A route that an account uses cannot be removed, and an account's route cannot be changed after it is created.
 Remove the account first (its folder stays unless you add `--delete-home`), then the route. In the app,
-**Remove…** on the route asks for confirmation and then shows the same refusal in the notice bar:
-
-![The notice bar after Remove on a route in use: account deepseek-claude still uses route everyday](https://github.com/abushanab-net/HarnessManager/wiki/images/routing/remove-route-refused.png)
+**Remove…** on the route asks for confirmation and then shows the same refusal in the notice bar.
 
 To change the order or the providers of a route, add it again with the same id: `hrm route add` replaces a
 route with the same id.
@@ -138,7 +142,7 @@ route with the same id.
 | What you see | Cause and fix |
 |---|---|
 | `error: no provider named 'nope'` | A provider in `--providers` does not exist. `hrm provider list` shows the ids |
-| `error: choose at least one provider` | `--providers` is empty |
+| `error: choose at least one provider` | `--providers` is empty, or no provider was ticked |
 | `error: mode must be failover or aggregate` | `--mode` takes only those two |
 | `error: no route named 'nope'` | `hrm add --route` names a route that does not exist |
 | `error: OpenCode cannot be routed` | Only Claude Code, Codex and Pi can be routed |

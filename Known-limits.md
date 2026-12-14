@@ -1,4 +1,4 @@
-> The source of truth is [`docs/known-limits.md`](https://github.com/abushanab-net/HarnessManager/blob/feat/resets-projects-families/docs/known-limits.md) in the repository; this page is a copy. It describes the features of [pull request #18](https://github.com/abushanab-net/HarnessManager/pull/18) (resets, Projects, session families, account sync), which follow release 1.17.0. Open limits are tracked as issues with the [`known-limit`](https://github.com/abushanab-net/HarnessManager/issues?q=label%3Aknown-limit) label.
+> The source of truth is [`docs/known-limits.md`](https://github.com/abushanab-net/HarnessManager/blob/develop/docs/known-limits.md) in the repository; this page is a copy, checked against release 1.22.1. Open limits are tracked as issues with the [`known-limit`](https://github.com/abushanab-net/HarnessManager/issues?q=label%3Aknown-limit) label.
 
 What Harness Manager does not do yet, or cannot do, with the reason and what to do about it. Only open limits are
 listed. Each has an id (`KL-n`) that a pull request or an issue can name; ids are not reused. When a limit is fixed,
@@ -29,6 +29,9 @@ issue with the label `known-limit`.
 | KL-19 | Account sync | A computer without key sync cannot read the account offer of one that has it | By design; workaround | — |
 | KL-20 | Sessions | A computer on an older version stops reading the sync journal at a link you set by hand | Workaround | — |
 | KL-21 | Usage | Sub-agent spend another computer synced before this version stays filed under the parent | Workaround | — |
+| KL-22 | Messages | A message for another computer that is not connected directly takes up to a minute, while both apps run | Workaround | — |
+| KL-23 | Messages | A Codex session takes a message only at its next turn: an idle one is not woken | Cannot today; workaround | — |
+| KL-24 | Messages | A Claude Code sub-agent takes no message of its own | Cannot; workaround | — |
 
 ## Sessions: sub-agents, forks and sessions started inside another
 
@@ -144,3 +147,39 @@ computer without key sync cannot open it, so it is offered nothing from that com
 
 **Workaround today.** Turn key sync on there too (Computers › Sync API keys, with the recovery key), or turn it off on
 the computer that shares.
+
+## Messages between sessions
+
+### KL-22. A message for another computer that is not connected directly takes up to a minute, while both apps run
+
+**What happens.** `hrm tell <computer>/<tool>/<account>/<id>` and Tell on another computer's session go over the
+direct connection at once when the two computers can connect. Otherwise they go through the hub or the sync folder:
+each computer posts its waiting messages there once a minute (sealed with the ring key on a hub) and reads the
+others', so a message and its receipt each take up to a minute, and only while the Harness Manager app runs on both
+computers (or `hrm computers now` is run). Either way the receiving computer takes it only when **Take messages from
+your other computers** is on there.
+
+**Why.** The hub needed no new route: each computer's post rides in its own space on the hub, which every hub
+version keeps, and the hub only answers when asked, so the computers look once a minute.
+
+**What to do.** For delivery within seconds, turn on **Connect directly** on both computers.
+
+### KL-23. A Codex session takes a message only at its next turn: an idle one is not woken
+
+**What happens.** A message for a Codex session goes through `codex queue`, which Codex reads when the session next
+runs a turn. A Codex session that waits at its prompt does not start a turn by itself.
+
+**Why.** Codex has no hook that can wake a session, and Harness Manager does not start Codex with hooks yet. Its
+app-server can steer a running session, but it is marked experimental.
+
+**What to do.** Type anything in the session, or resume it, and it takes the message. The app-server route is the
+fix once Codex marks it stable.
+
+### KL-24. A Claude Code sub-agent takes no message of its own
+
+**What happens.** Tell is not offered on a Claude Code sub-agent, and `hrm tell` refuses one.
+
+**Why.** A sub-agent runs inside the process of the session that started it, and that session's hooks speak for
+both.
+
+**What to do.** Tell the session that started it; it can pass the message on to its sub-agent.

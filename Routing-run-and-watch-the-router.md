@@ -1,6 +1,11 @@
 Most of the time you never start the router yourself. The first routed account you start brings it up in the
 background, and it keeps running for the others. This page covers the times you do look at it: to check that
 it runs, to read what it did, to put a ceiling on a day's spend, to stop it, or to move it to another port.
+Everything here is in **Library › API keys & routing** (or the **API keys & routing** button on **Accounts**).
+
+A typical morning: you start `deepseek-claude` for `shop-api`, a teammate pings you that DeepSeek is slow
+today, and you want to know whether your requests failed over, what they cost so far, and whether your $5 cap
+will hold until the evening. The router card, the request log and the account's cap meter answer all three.
 
 ## Start and stop
 
@@ -8,10 +13,10 @@ it runs, to read what it did, to put a ceiling on a day's spend, to stop it, or 
 
 | To | Command | In the app |
 |---|---|---|
-| See whether it runs | `hrm router status` | The **Local router** card says running or stopped |
-| Start it in the background | Start a routed account (`hrm run`, `hrm start`, **Start**) | **Start router** |
+| See whether it runs | `hrm router status` | The **Local router** card says **running** or **stopped** |
+| Start it in the background | Start a routed account (`hrm run`, `hrm start`, **Start**) | **Start router** on the card, or "Start router" in the command palette (Ctrl+K) |
 | Run it in this console, to watch it | `hrm router serve` (Ctrl+C ends it) | |
-| Stop the background router | `hrm router stop` | **Stop router** |
+| Stop the background router | `hrm router stop` | **Stop router** on the card, or "Stop router" in the command palette |
 
 ```text
 $ hrm router status
@@ -35,15 +40,18 @@ from the settings, so use it for testing only.
 When Harness Manager starts the router and finds one from another build on the port (an older install, a
 development build), it stops that one and starts its own.
 
-![The Local router card: running, 37 requests in 24 hours, 2 failovers, 2 errors, no paused provider, and the Stop router button](https://github.com/abushanab-net/HarnessManager/wiki/images/routing/router-card.png)
+![The API keys & routing tab on a fresh install: the line The local router is running on 127.0.0.1:15731; 0 requests in 24 h., the Local router card running with Requests 24 h, Failovers, Errors and Paused providers all at 0, 0 routes, no account uses one, a Stop router button, and empty Routes, Providers and Recent requests cards](https://github.com/abushanab-net/HarnessManager/wiki/images/routing/router-card.png)
 
-The four numbers count the last 24 hours: requests, failovers, requests that did not end with status 200, and
-providers paused right now.
+The line under the page title says where the router listens and how many requests it handled in 24 hours. The
+four numbers on the card count the last 24 hours: requests, failovers, requests that did not end with status
+200, and providers paused right now. A failover is drawn in amber, errors and paused providers in red, each with
+its word beside the number, so a quiet day reads as four zeros. To the right the card counts the routes and the
+accounts that use one.
 
 ## The port
 
 The router listens on `127.0.0.1:15731`, on this computer only. Change the port when another program uses it:
-**Settings › Connections › Router port**, or
+open **Settings › Connections**, type the new number in **Router port** and press **Change**, or
 
 ```text
 $ hrm settings router_port 15799
@@ -51,8 +59,6 @@ router_port = 15799
 ```
 
 Routed accounts use the new port the next time they start, so restart the ones that run.
-
-![Settings, Connections: the Router port field and its Change button](https://github.com/abushanab-net/HarnessManager/wiki/images/routing/router-port.png)
 
 ## The router token
 
@@ -77,9 +83,9 @@ the model the provider received, status, duration, and input (cache included) an
 means the tool went away before the answer ended (Esc in Claude Code); 0 means the provider could not be
 reached. The router keeps 30 days of rows.
 
-The app shows the same rows under **Recent requests through the router**, with the time to the first chunk:
-
-![Recent requests through the router: time, account, route and provider, model, status, first chunk, time and tokens](https://github.com/abushanab-net/HarnessManager/wiki/images/routing/recent-requests.png)
+The app shows the latest rows under **Recent requests through the router**, with the columns **Time**,
+**Account**, **Route, provider**, **Model**, **Status** (green for 200, red otherwise, "failed" when the provider
+could not be reached), **First chunk** (how long until the answer started), **Time** and **Tokens**.
 
 The **Providers** table adds each provider's requests in 24 hours and the 95th percentile of its time to the
 first chunk (see [Add and remove router providers](https://github.com/abushanab-net/HarnessManager/wiki/Routing-providers#check-it)).
@@ -109,13 +115,25 @@ of half a cent, the text read:
 cheap-claude reached its daily cap of $0.01 ($0.01 spent today); it resets at midnight
 ```
 
-Set it on the account's **Settings** tab under **Daily spend cap**, or through **⋯ › Daily spend cap…** on its
-row. Empty or 0 removes it. There is no command for it.
+Set it in one of three places, all on the account:
 
-![The Daily spend cap section of a routed account's Settings tab, with 5 typed in](https://github.com/abushanab-net/HarnessManager/wiki/images/routing/daily-cap.png)
+- the **⋯** menu on its row, **Daily spend cap…**, a one-field dialog (**Cap in USD**);
+- its **Settings** tab, section **Daily spend cap**, the field **Cap in USD** and **Save**;
+- its **Overview** tab, where the **Limits** card of a routed account has a **Daily spend cap…** button that
+  opens the Settings tab.
+
+Empty or 0 removes it. There is no `hrm` command for it.
+
+Once set, the account's row on **Accounts** shows a **Daily cap** state and a meter of what is left, with "≈ $1.20
+of $5.00 today, the cap resets in 9 h 12 m" under it. Without a cap a routed row says "no daily cap" instead.
+
+![The Accounts page with sample data: the routed account capped, marked Routed · cheap, with the Daily cap state, a full $5.00 daily cap meter at 100% left and the text about $0.00 of $5.00 today, the cap resets in 23 h 58 m](https://github.com/abushanab-net/HarnessManager/wiki/images/routing/accounts-cap.png)
 
 The cap is a ceiling for runaway sessions, not a bill: it counts list prices, not your provider's invoice, and
-a model the price table does not know counts as free.  Only routed accounts can have one.
+a model the price table does not know counts as free. The check runs before each request, so the request that
+crosses the cap still finishes and the day can end a little above it. Only routed accounts can have a cap: to
+cap a plain vendor key, put it on a provider and a route (see the recipe
+[A company API key for Claude Code with a daily cap of $20](https://github.com/abushanab-net/HarnessManager/wiki/Routing-recipes#a-company-api-key-for-claude-code-with-a-daily-cap-of-20)).
 
 ## What the tool sees when a provider fails
 
