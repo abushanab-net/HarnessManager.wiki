@@ -11,7 +11,7 @@ covers doing the same thing by hand.
 
 ## Turn it on
 
-In the app: **Settings › Switch account at a limit**. From the command line:
+In the app: **Settings › Sessions › Switch account at a limit**. From the command line:
 
 ```sh
 hrm settings switch_at_limit true
@@ -22,7 +22,7 @@ the session. It's read again just before each switch, so turning it off stops an
 
 Two settings help Harness Manager choose well:
 
-- **Settings › Live Claude limits.** With it on, Harness Manager asks Anthropic for every Claude account's limits
+- **Settings › Limits › Live Claude limits.** With it on, Harness Manager asks Anthropic for every Claude account's limits
   just before it chooses. With it off, it uses the numbers Claude Code saved on each account's last run.
   Codex limits are read from the Codex logs either way.
 - **5h first** (the toggle beside **New session** on Today). Without it, the next account is the one with the
@@ -89,6 +89,23 @@ Harness Manager: work-max reached its limit (resets today 15:00). Session 3f2a�
 
 **The new session is watched too.** It was started with `hrm run alex-pro`, so if `alex-pro` fills up later, it
 can switch again.
+
+## In the app
+
+The same walkthrough, with only the window:
+
+1. **Settings › Sessions › Switch account at a limit**: flip the switch. It saves at once.
+2. **Today › New session**: pick the folder with **Change**, turn on **5h first** if you want it, and press
+   **Start Claude in …**. The card already recommends the account with the most room. **Start** on Accounts
+   and **Resume** on Sessions work the same way.
+3. Work in the terminal as usual.
+4. When the account runs out, these show it:
+   - A message in the app: "Continued from work-max … now runs as alex-pro". If it can't switch, the message
+     says why instead.
+   - A new terminal in the same folder under `alex-pro`, waiting for your next message.
+   - On **Sessions**, the new session has a **continued from work-max** tag beside its title.
+   - On **Today** and **Accounts**, `work-max` shows as used up until its reset, and its Start button reads
+     "Used up, back" with the reset time.
 
 ## When it doesn't switch
 
