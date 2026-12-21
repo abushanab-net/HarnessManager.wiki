@@ -38,6 +38,7 @@ Most people arrive with one of these situations. Each row points to the guide th
 |---|---|
 | A work Max plan and a personal Pro plan, and you never know which one has room | [Track your accounts](https://github.com/abushanab-net/HarnessManager/wiki/Track-your-accounts), then [Monitor utilization](https://github.com/abushanab-net/HarnessManager/wiki/Monitor-utilization) |
 | Your week runs out in the middle of a refactor and you want to carry on with the other plan, or in Codex | [Pick up where you left off](https://github.com/abushanab-net/HarnessManager/wiki/Pick-up-where-you-left-off) |
+| A session that hits its account's limit should reopen under your next account by itself | [Switch account at a limit](https://github.com/abushanab-net/HarnessManager/wiki/Switch-account-at-a-limit) |
 | Your manager asks what `shop-api` cost this month, and on which accounts | [Project cost breakdown](https://github.com/abushanab-net/HarnessManager/wiki/Project-cost-breakdown) and the per-project part of [Monitor utilization](https://github.com/abushanab-net/HarnessManager/wiki/Monitor-utilization#utilization-per-project) |
 | The company gives you an API key with a daily budget, for Claude Code or Codex | [Routing recipes](https://github.com/abushanab-net/HarnessManager/wiki/Routing-recipes) |
 | Claude Code should keep working when one provider has an outage | [Failover routes](https://github.com/abushanab-net/HarnessManager/wiki/Routing-failover-routes) |

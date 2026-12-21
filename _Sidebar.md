@@ -6,6 +6,7 @@
 - [Monitor utilization](https://github.com/abushanab-net/HarnessManager/wiki/Monitor-utilization)
 - [Project cost breakdown](https://github.com/abushanab-net/HarnessManager/wiki/Project-cost-breakdown)
 - [Pick up where you left off](https://github.com/abushanab-net/HarnessManager/wiki/Pick-up-where-you-left-off)
+- [Switch account at a limit](https://github.com/abushanab-net/HarnessManager/wiki/Switch-account-at-a-limit)
 - [Sessions that talk to each other](https://github.com/abushanab-net/HarnessManager/wiki/Sessions-that-talk-to-each-other)
 - [Share MCP servers, skills and prompts](https://github.com/abushanab-net/HarnessManager/wiki/Share-MCP-servers-skills-and-prompts)
 - [Keep your tools up to date](https://github.com/abushanab-net/HarnessManager/wiki/Keep-your-tools-up-to-date)
