@@ -29,22 +29,24 @@ goes out as asked; a request for any other model gets the provider's first model
 listed gets every request as asked. The first model is also the one the test asks, and the one a routed
 account starts with when it has no model of its own.
 
-## Add a provider in the app
+## Add a connection in the app
 
-1. Open **Library › API keys & routing** (or press **API keys & routing** on **Accounts**) and press **Add
-   provider**.
-2. Choose a **Provider** from the menu: **Custom endpoint**, **Anthropic API**, **OpenAI API**, **OpenRouter**
-   or **DeepSeek**. A named entry fills **Id**, **Name**, **Format** and **Base URL** for you.
+The app calls a provider a **connection**. Keys and servers you add with **Add account** are saved here too, so you
+only need this dialog to save one ahead of time, or to change one.
+
+1. Open **Library › Connections** (or press **Connections** on **Accounts**) and press **Add connection**.
+2. Choose a **Service** from the menu: **Other address, or your own server**, **Anthropic API**, **OpenAI API**,
+   **OpenRouter** or **DeepSeek**. A named entry fills **Id**, **Name**, **Format** and **Base URL** for you.
 3. Check those four fields, and type the **Models** it serves, comma separated. The menu never fills Models.
-4. Paste the **Key**.
-5. Leave **Test the connection before adding** on and press **Add provider**. The button reads **Testing…**
-   while the provider is asked.
+4. Paste the **Key**, or tick **It needs no key (a server of your own)**.
+5. Leave **Test the connection before adding** on and press **Add connection**. The button reads **Testing…**
+   while the service is asked.
 
-When the test passes, the dialog closes, "Provider added" appears at the bottom, and the provider is in the
-**Providers** table. When it fails, the dialog stays open and the notice bar shows the provider's answer, for
+When the test passes, the dialog closes, "Connection saved" appears at the bottom, and it is in the
+**Connections** table. When it fails, the dialog stays open and the notice bar shows the service's answer, for
 example `https://openrouter.ai/api/v1/chat/completions
 answered 401: ...` or `could not reach ...: the connection failed`, and nothing is saved. Fix the field and
-press **Add provider** again. Turn the test off only for an endpoint you know is down right now and want to add
+press **Add connection** again. Turn the test off only for an endpoint you know is down right now and want to add
 anyway.
 
 The menu's entries:
@@ -56,7 +58,7 @@ The menu's entries:
 | OpenRouter | OpenAI Chat Completions | `https://openrouter.ai/api/v1` |
 | DeepSeek | OpenAI Chat Completions | `https://api.deepseek.com/v1` |
 
-There is no entry for DeepSeek's Anthropic-format endpoint: for that one choose **Custom endpoint**, or use the
+There is no entry for DeepSeek's Anthropic-format endpoint: for that one choose **Other address, or your own server**, or use the
 command below.
 
 ## Add a provider from the command line
@@ -94,22 +96,22 @@ listed".
 
 ## Check it
 
-The provider shows in the **Providers** table with its format and endpoint, whether its key is saved on this
+The provider shows in the **Connections** table with the accounts that use it, its format and endpoint, whether its key is saved on this
 computer (**Saved** or **Missing**), its breaker (**Closed**, or **Open** with the number of failures), its
 requests in the last 24 hours, and the 95th percentile of its time to the first chunk. **Test** on its row
 asks it again with the saved key and says what answered and how fast, for example "openrouter:
 deepseek/deepseek-v4-pro answered in 1.4 s". A **Missing** key means requests skip this provider on this
 computer.
 
-![The API keys & routing tab with sample data: below the route cheap, the Providers table lists openrouter in the OpenAI Chat Completions format at https://openrouter.ai/api/v1, its key Saved, its breaker Closed, no requests yet, and the Test and Remove buttons](https://github.com/abushanab-net/HarnessManager/wiki/images/routing/routing-page.png)
+![The Connections tab with sample data: the route cheap, and below it the Connections table with OpenRouter, Anthropic and Home server, the accounts that use each, its format and address, its key Saved or Not needed, its breaker Closed, and the Test and Remove buttons](https://github.com/abushanab-net/HarnessManager/wiki/images/routing/routing-page.png)
 
-A provider receives nothing until a route uses it and an account on that route sends a request.
+A provider receives nothing until an account that uses it, by itself or through a route, sends a request.
 
 ## Change it
 
 Add it again with the same id: the new values replace the old ones. On the command line the key is asked for
-every time, so type the same key or a new one. In the app, leave **Key** empty to keep the saved key; the test
-then uses the saved key too.
+every time, so type the same key or a new one. In the app, the dialog says that the id is already saved and the button reads
+**Replace it**. Leave **Key** empty to keep the saved key; the test then uses the saved key too.
 
 ## Remove it
 
@@ -123,8 +125,7 @@ $ hrm provider remove openrouter
 Removed provider openrouter
 ```
 
-A provider that a route still uses cannot be removed: remove the route first, or add the route again without
-it. In the app, press **Remove…** on the provider's row and confirm. Removing a provider deletes its key from
+A provider that a route or an account still uses cannot be removed: remove or change that first. In the app, press **Remove…** on the provider's row and confirm. Removing a provider deletes its key from
 this computer's credential store, and with key sync on, from your other computers too.
 
 ## On your other computers
@@ -148,8 +149,8 @@ id. Until then it waits in the vault.
 | The test says `... answered 401` | The key is wrong, or it belongs to another provider |
 | The test says `... answered 404` | The base URL: an `anthropic` provider without `/v1`, an `openai` provider with it. Or the first model's name is not one the provider knows |
 | The test says `could not reach ...: no answer in time` | The address is wrong, or the server is down. A local model server gets 60 seconds to load the model |
-| Key **Missing** on the Providers table | The key is not on this computer. Add the provider again with the key, or turn on key sync |
-| Requests fail with "no key for openrouter is saved on this computer; add it under API keys & routing" | The same, seen by the tool |
+| Key **Missing** on the Connections table | The key is not on this computer. Add the provider again with the key, or turn on key sync |
+| Requests fail with "no key for openrouter is saved on this computer; add it in Library › Connections" | The same, seen by the tool |
 
 For an OpenAI-format provider the test also asks `/responses` and adds what it found: "it also serves /responses,
 so Codex can use it", or "it does not serve /responses, so Codex cannot use it (Claude Code can)". The second is not

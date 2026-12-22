@@ -87,16 +87,15 @@ explains how keys, router providers' keys included, reach your other computers.
 | Routed account | ✓ | ✓ (OpenAI-format providers that serve `/responses`) | ✓ (needs a model) | |
 | Opening line removed or replaced | ✓ | ✓ | | |
 
-The **Add account** dialog says which kinds each tool supports on its card ("Supports: Subscription · API key ·
-Routed"). For OpenCode, `hrm add` says "OpenCode cannot be routed" and "OpenCode does not take API keys".
+The **Add account** dialog offers only what the tool supports. For OpenCode, `hrm add` says "OpenCode cannot be routed" and "OpenCode does not take API keys".
 
 ## Words used on these pages
 
 | Word | Meaning |
 |---|---|
-| **Provider** | An endpoint and its key: a base URL, a wire format (`anthropic` for the Messages API, `openai` for Chat Completions), and the models it serves |
+| **Provider** | What the app calls a **connection**: an endpoint and its key: a base URL, a wire format (`anthropic` for the Messages API, `openai` for Chat Completions), and the models it serves |
 | **Route** | A list of providers with a mode, `failover` or `aggregate` |
-| **Routed account** | An account created with a route (**Routed** in the Add account dialog, `hrm add <name> --route <id>`). Its tool talks to the router only |
+| **Routed account** | An account that uses saved connections or a route (**Use an API key** or **Use my own server** in the Add account dialog, `hrm add <name> --connection <id>` or `--route <id>`). Its tool talks to the router only |
 | **Daily spend cap** | The most a routed account may spend in a day, in US dollars at list prices. At the cap the router stops answering for it until midnight |
 | **Breaker** | The router's per-provider safety switch: after three failures in a row it pauses that provider for 60 seconds |
 | **Router token** | A random local secret the router asks of every caller. The tools get it at launch, never a provider key |
@@ -104,21 +103,21 @@ Routed"). For OpenCode, `hrm add` says "OpenCode cannot be routed" and "OpenCode
 
 ## In the app
 
-Everything about the router lives in **Library › API keys & routing**. You get there from the left rail
-(**Library**, then the **API keys & routing** tab) or from **Accounts**, where the **API keys & routing**
-button at the top of the page opens it. The **Add account** dialog links to it too when you pick **Routed**
-and no route exists yet.
+Everything about the router lives in **Library › Connections** (called "API keys & routing" before version 1.27.0).
+You get there from the left rail (**Library**, then the **Connections** tab) or from **Accounts**, where the
+**Connections** button at the top of the page opens it. You rarely need it to start: **Add account** saves the keys and
+servers you type as connections by itself.
 
 The page shows, top to bottom: the router's state and its numbers for the last 24 hours, the **Routes** as
-chains of providers, the **Providers** with their keys and breakers, and **Recent requests through the
-router**. **Add provider** and **Add route** sit at the top right; **Add route** stays disabled until there is
-at least one provider. Here with one provider and one aggregate route, in sample data:
+chains of providers, the **Connections** with the accounts that use them, their keys and breakers, and **Recent requests through the
+router**. **Add connection** and **Add route** sit at the top right; **Add route** stays disabled until there
+is at least one connection. Here with three connections and one aggregate route, in sample data:
 
-![Library, API keys & routing tab: the local router running on 127.0.0.1, its four numbers at zero, the route cheap as an aggregate route with openrouter as its default provider and no account yet, the Providers table with openrouter in the OpenAI Chat Completions format, its key Saved and its breaker Closed, and no requests yet](https://github.com/abushanab-net/HarnessManager/wiki/images/routing/routing-page.png)
+![Library, Connections tab: the local router running on 127.0.0.1, its four numbers at zero, the route cheap as an aggregate route over OpenRouter and Home server, and the Connections table with the accounts that use each, its format, its key and its breaker](https://github.com/abushanab-net/HarnessManager/wiki/images/routing/routing-page.png)
 
-The same page in the dark theme, with the router stopped and an account on the route:
+The same page in the dark theme:
 
-![The API keys & routing tab in the dark theme: the local router stopped with a Start router button, one route and one account using it, the route cheap used by side-route](https://github.com/abushanab-net/HarnessManager/wiki/images/routing/routing-page-dark.png)
+![The Connections tab in the dark theme, with the same route and connections](https://github.com/abushanab-net/HarnessManager/wiki/images/routing/routing-page-dark.png)
 
 ## Watch what routed work costs
 

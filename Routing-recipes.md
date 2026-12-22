@@ -3,9 +3,10 @@ page puts them together into six setups people actually ask for, start to finish
 the steps in the app, the same with `hrm`, what you will see when it works, and what can go wrong.
 
 The people, accounts and projects are made up: Alex (alex@example.com) works on `shop-api` on a computer called
-WORKSTATION. The providers are real public services; the keys you type are your own. Every app step happens in
-**Library › API keys & routing** (from **Accounts**, the **API keys & routing** button opens it) or on
-**Accounts**.
+WORKSTATION. The providers are real public services; the keys you type are your own. Every app step happens on
+**Accounts** or in **Library › Connections** (the **Connections** button on **Accounts** opens it). The app steps are
+for version 1.27.0 or later. Where the app needs no route, the router log shows a route named after the account
+instead of the route the `hrm` steps make.
 
 | Recipe | What it gives you |
 |---|---|
@@ -21,22 +22,16 @@ WORKSTATION. The providers are real public services; the keys you type are your 
 **The situation.** Alex's company gives him an Anthropic API key for `shop-api` and one rule: no more than $20 a
 day. His personal Max plan stays as it is, in its own account.
 
-A plain API-key account would work, but it cannot have a cap. Only routed accounts can, because the cap is
-enforced by the router. So the key becomes a provider, the provider goes on a one-provider route, and the
-account goes on the route.
+The cap is enforced by the local router, so the account has to go through it. An account whose key is saved as a
+connection does; one whose key is kept to that account alone does not.
 
 **In the app**
 
-1. Press **Add provider**. In **Provider** choose **Anthropic API**: Id `anthropic`, Name "Anthropic API",
-   Format "Anthropic Messages" and Base URL `https://api.anthropic.com` fill in by themselves.
-2. Leave **Models** empty. Claude Code then asks for the models it normally uses, and they go to Anthropic as
-   asked.
-3. Paste the company key in **Key**, keep **Test the connection before adding** on, and press **Add
-   provider**. With no models listed, the test asks Anthropic for its model list.
-4. Press **Add route**. Id `company`, Mode "Failover: try providers in order", tick **Anthropic API**, press
-   **Add route**.
-5. On **Accounts** press **Add account**: **Claude Code**, **Routed**, Name `work-api`, Route `company`, Model
-   empty. Press **Create**.
+1. On **Accounts** press **Add account** and pick **Claude Code**.
+2. Choose **Use an API key**, then **A new key**, with **Anthropic** as the service.
+3. Paste the company key and leave **Keep this key for my other tools** on.
+4. Leave **Model** empty. Claude Code then asks for the models it normally uses, and they go to Anthropic as asked.
+5. Type the **Account name** `work-api` and press **Test and add**.
 6. On the `work-api` row open **⋯ › Daily spend cap…**, type `20` in **Cap in USD** and save.
 7. Press **Start** on the row.
 
@@ -88,12 +83,11 @@ Codex speaks the OpenAI Responses API, and the router passes it on unchanged, so
 
 **In the app**
 
-1. **Add provider**, Provider **OpenAI API**: Id `openai`, Format "OpenAI Chat Completions", Base URL
-   `https://api.openai.com/v1`. Leave **Models** empty so Codex's own model goes through as asked. Paste the
-   key and press **Add provider**.
-2. **Add route**: Id `codex-pay`, Failover, tick **OpenAI API**.
-3. **Accounts › Add account**: **Codex**, **Routed**, Name `codex-api`, Route `codex-pay`, Model empty,
-   **Create**.
+1. **Accounts › Add account**, pick **Codex**, choose **Use an API key**, then **A new key**, with **OpenAI** as the
+   service.
+2. Paste the key, leave **Keep this key for my other tools** on, and leave **Model** empty so Codex's own model goes
+   through as asked.
+3. Type the **Account name** `codex-api` and press **Test and add**.
 4. **⋯ › Daily spend cap…** on its row: `10`.
 
 **With `hrm`**
@@ -117,8 +111,8 @@ $ hrm run codex-api
 
 **What can go wrong**
 
-- A provider that serves only Chat Completions makes every Codex request fail, often with a 404. The provider
-  test does not catch it, because it asks Chat Completions; the first real request does.
+- A provider that serves only Chat Completions makes every Codex request fail, often with a 404. **Test and
+  add** catches it and adds nothing; `hrm add` does not test the account.
 - A route whose providers are all in the Anthropic format gives Codex "… takes the Anthropic format; Codex
   needs an OpenAI-format provider that serves /responses".
 - For the same key with no cap and no failover, an
@@ -130,19 +124,18 @@ $ hrm run codex-api
 **The situation.** Alex is mid-refactor on `shop-api` with `work-api` when Anthropic's API starts answering 529
 ("overloaded"). He would rather continue on DeepSeek for twenty minutes than stop.
 
-A failover route of `anthropic → deepseek-anthropic` does it. Every request goes to Anthropic first; only when
+Trying `anthropic` first and `deepseek-anthropic` as its backup does it. Every request goes to Anthropic first; only when
 Anthropic fails does the same request go to DeepSeek's Anthropic-format endpoint, so nothing needs converting.
 
 **In the app**
 
-1. The provider `anthropic` from the first recipe stays. **Add provider**, Provider **Custom endpoint**: Id
-   `deepseek-anthropic`, Name "DeepSeek (Anthropic format)", Format "Anthropic Messages", Base URL
-   `https://api.deepseek.com/anthropic`, Models `deepseek-v4-pro, deepseek-flash`, the DeepSeek key. **Add
-   provider**.
-2. **Add route**: Id `steady`, Failover, tick **Anthropic API** and **DeepSeek (Anthropic format)**. The dialog
-   tries them in the order it lists them, which is the order you added the providers, so Anthropic comes first
-   here.
-3. **Accounts › Add account**: **Claude Code**, **Routed**, Name `work-steady`, Route `steady`, Model empty.
+1. The connection `anthropic` from the first recipe stays. In **Library › Connections** press **Add connection**,
+   Service **Other address, or your own server**: Id `deepseek-anthropic`, Name "DeepSeek (Anthropic format)", Format
+   "Anthropic Messages", Base URL `https://api.deepseek.com/anthropic`, Models `deepseek-v4-pro, deepseek-flash`, the
+   DeepSeek key. Press **Add connection**.
+2. **Accounts › Add account**: **Claude Code**, **Use an API key**, pick **Anthropic**, and under **Backup** choose
+   **DeepSeek (Anthropic format)**. They are tried in that order.
+3. Leave **Model** empty, type the **Account name** `work-steady` and press **Test and add**.
 
 **With `hrm`**
 
@@ -187,12 +180,12 @@ provider by the model; it does not fall back and it does not share the load.
 
 **In the app**
 
-1. **Add provider** twice: **OpenRouter** (Models `z-ai/glm-5, deepseek/deepseek-v4-pro`) and **DeepSeek**
+1. In **Library › Connections**, **Add connection** twice: **OpenRouter** (Models `z-ai/glm-5, deepseek/deepseek-v4-pro`) and **DeepSeek**
    (Models `deepseek-flash, deepseek-v4-pro`), each with its key.
-2. **Add route**: Id `mix`, Mode **One model list across providers**, tick both. The first ticked provider is
+2. **Add route**: Id `mix`, Mode **One model list across them**, tick both. The first ticked provider is
    the default.
-3. **Accounts › Add account**: **Claude Code**, **Routed**, Name `mix-claude`, Route `mix`, Model
-   `hm-openrouter--z-ai/glm-5`.
+3. **Accounts › Add account**: **Claude Code**, **Use an API key**, pick the route `mix`, Model
+   `hm-openrouter--z-ai/glm-5`, Account name `mix-claude`, **Test and add**.
 
 **With `hrm`**
 
@@ -235,7 +228,7 @@ route sends each model to its one provider. What works is two routed accounts, e
 a different provider, and starting half the sessions on each. As a bonus each route falls back to the other
 provider.
 
-**With `hrm`** (the app cannot put the providers in the reverse order, see below)
+**With `hrm`**
 
 ```text
 $ hrm route add lane-a --providers deepseek-anthropic,openrouter
@@ -250,10 +243,9 @@ $ hrm add claude-b --route lane-b --model deepseek-v4-pro
 With `deepseek/deepseek-v4-pro` first in OpenRouter's **Models**, both lanes serve the same model: OpenRouter
 does not list the name `deepseek-v4-pro`, so it gets its own first model.
 
-**In the app.** **Add route** lists the providers in the order you added them and cannot reorder them, so the
-app can make `lane-a` (DeepSeek first) but not the reversed `lane-b`. Make `lane-b` with OpenRouter ticked
-alone, accepting that it has no fallback, or use the command above. Then add the routed accounts `claude-a` and
-`claude-b` on **Accounts**, and start two sessions on each.
+**In the app.** No route is needed. Add the account `claude-a` with **Use an API key**, pick DeepSeek and choose
+OpenRouter as its **Backup**; add `claude-b` the other way round. The order belongs to each account, so both lanes can
+be made here. Then start two sessions on each.
 
 **What you will see.** The log's provider column shows both providers through the day. On the **Usage** page,
 **By account** shows `claude-a` and `claude-b` side by side, which is each provider's share as long as nobody
@@ -280,8 +272,8 @@ account's figure is its route's figure.
    it has a cap.
 2. Click an account: the **Overview** tab shows **At list prices** for the last 7 days, tokens per day for 30
    days and **By model · 30 days** with a cost per model.
-3. **Library › API keys & routing**: the **Local router** card counts requests, failovers and errors in 24
-   hours; the **Providers** table shows each provider's requests in 24 hours and its time to the first chunk;
+3. **Library › Connections**: the **Local router** card counts requests, failovers and errors in 24
+   hours; the **Connections** table shows each provider's requests in 24 hours and its time to the first chunk;
    **Recent requests through the router** shows the latest requests with account, route and provider.
 4. **Usage**: **By account**, **By project** and **By model** for 7, 14 or 30 days or all time, and **Export
    CSV**. See [Monitor utilization](https://github.com/abushanab-net/HarnessManager/wiki/Monitor-utilization).

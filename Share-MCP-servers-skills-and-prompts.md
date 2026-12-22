@@ -11,7 +11,7 @@ tools get it in their own format.
 
 The Library has five tabs: **MCP servers**, **Skills**, **System prompts**, **Apps** (see
 [Keep your tools up to date](https://github.com/abushanab-net/HarnessManager/wiki/Keep-your-tools-up-to-date))
-and **API keys & routing** (see [Routing](https://github.com/abushanab-net/HarnessManager/wiki/Routing)).
+and **Connections** (see [Routing](https://github.com/abushanab-net/HarnessManager/wiki/Routing)).
 
 ## MCP servers
 

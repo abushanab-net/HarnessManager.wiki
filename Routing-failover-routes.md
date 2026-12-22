@@ -49,18 +49,40 @@ breaker ("deepseek-anthropic answers again; the router uses it once more."), ano
 
 ![A provider on a failover route: serving until three failures in a row pause it for 60 seconds; the first request after that is a probe that closes the breaker when it answers](https://github.com/abushanab-net/HarnessManager/wiki/images/routing/breaker-states.png)
 
-## Set it up in the app
+## Give one account a backup
 
-1. Open **Library › API keys & routing** and press **Add route**.
-2. Type an **Id**, keep **Mode** on "Failover: try providers in order", and tick the providers. They are tried
+Since version 1.27.0 an account can have backups without a route:
+
+1. On **Accounts** press **Add account**, pick the tool and choose **Use an API key**.
+2. Pick a saved key, or **A new key**.
+3. Under **Backup** choose the one to use if the first fails. You can add more, and move them up or down.
+4. Press **Test and add**. The first connection is tested.
+
+![Step 2 of Add account for Claude Code: Use an API key with two connections under Tried in this order, Anthropic used first and OpenRouter if the one above fails](https://github.com/abushanab-net/HarnessManager/wiki/images/routing/add-account-backup.png)
+
+On the command line, name the connections in order:
+
+```text
+$ hrm add work-steady --connection anthropic --connection openrouter
+```
+
+It works the same as the failover route described on this page. Make a route yourself when several accounts should
+share one list.
+
+## Set up a shared route in the app
+
+1. Open **Library › Connections** and press **Add route**.
+2. Type an **Id**, keep **Mode** on "Failover: try them in order", and tick the connections. They are tried
    top to bottom, in the order the list shows ("Checked in this order; failover tries them top to bottom.");
    the dialog cannot reorder them. For another order, use the command line.
 3. Press **Add route**.
-4. Open **Accounts**, press **Add account**, choose the tool and **Routed** as the account kind.
-5. Type a **Name** and choose the **Route**. **Model** is optional: left empty, the account starts with the
-   first model of the route's first provider, and the tool is told that model's context window when the
-   provider reports it. A first provider with no models listed leaves the tool on its own default model.
-6. Press **Create**.
+4. Open **Accounts**, press **Add account**, pick the tool and choose **Use an API key**. The route is in the list
+   under your saved keys: pick it.
+5. **Model** is optional: left empty, the account starts with the first model of the route's first provider, and the
+   tool is told that model's context window when the provider reports it. A first provider with no models listed
+   leaves the tool on its own default model.
+6. Type an **Account name** and press **Test and add**. A route is not tested again here, because its connections were
+   tested when you added them.
 
 The account shows on the Accounts page with "Routed · everyday" under its name. A routed account has no plan
 limits to read; until you give it a [daily spend cap](https://github.com/abushanab-net/HarnessManager/wiki/Routing-run-and-watch-the-router#cap-a-days-spend)
@@ -92,9 +114,9 @@ model instead. `hrm route list --json` prints the routes as JSON. For Codex add 
 
 ## Check that it works
 
-Start the account and ask something. The route's chain on the API keys & routing tab shows which provider
+Start the account and ask something. The route's chain on the Connections tab shows which provider
 serves: while the router runs, the first provider says "serving" and the others "standby". A paused provider
-says "paused" with the time until it is tried again, the next one takes over as "serving", and the Providers
+says "paused" with the time until it is tried again, the next one takes over as "serving", and the Connections
 table shows its breaker as **Open** with the number of failures. The **Failovers** and **Paused providers**
 numbers on the Local router card count them.
 
@@ -143,8 +165,8 @@ route with the same id.
 | `error: mode must be failover or aggregate` | `--mode` takes only those two |
 | `error: no route named 'nope'` | `hrm add --route` names a route that does not exist |
 | `error: OpenCode cannot be routed` | Only Claude Code, Codex and Pi can be routed |
-| The tool reports "no key for openrouter is saved on this computer; add it under API keys & routing" | Every provider was skipped or failed, the last one for lack of a key. Add the key on this computer, or turn on key sync |
-| The tool gets the first provider's error (a 503, say) although the next provider works | The next provider was skipped, most often for a missing key on this computer. The tool gets the last refusal a provider sent. Check the Key column on the Providers table |
+| The tool reports "no key for openrouter is saved on this computer; add it in Library › Connections" | Every provider was skipped or failed, the last one for lack of a key. Add the key on this computer, or turn on key sync |
+| The tool gets the first provider's error (a 503, say) although the next provider works | The next provider was skipped, most often for a missing key on this computer. The tool gets the last refusal a provider sent. Check the Key column on the Connections table |
 | The tool reports "deepseek-anthropic is paused after repeated failures" | Every provider of the route is paused or failed. Wait for the probe, or fix the provider |
 | The tool reports a 400 at once, with no failover | The request itself was refused ("prompt is too long" and the like). The next provider would refuse it too |
 | The tool reports "&lt;provider&gt; stopped mid-answer: ..." | The provider broke off a streamed answer. A stream that has started cannot move to another provider; ask again |

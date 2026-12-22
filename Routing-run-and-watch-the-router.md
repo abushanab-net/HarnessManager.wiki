@@ -1,7 +1,7 @@
 Most of the time you never start the router yourself. The first routed account you start brings it up in the
 background, and it keeps running for the others. This page covers the times you do look at it: to check that
 it runs, to read what it did, to put a ceiling on a day's spend, to stop it, or to move it to another port.
-Everything here is in **Library › API keys & routing** (or the **API keys & routing** button on **Accounts**).
+Everything here is in **Library › Connections** (or the **Connections** button on **Accounts**).
 
 A typical morning: you start `deepseek-claude` for `shop-api`, a teammate pings you that DeepSeek is slow
 today, and you want to know whether your requests failed over, what they cost so far, and whether your $5 cap
@@ -40,7 +40,7 @@ from the settings, so use it for testing only.
 When Harness Manager starts the router and finds one from another build on the port (an older install, a
 development build), it stops that one and starts its own.
 
-![The API keys & routing tab on a fresh install: the line The local router is running on 127.0.0.1:15731; 0 requests in 24 h., the Local router card running with Requests 24 h, Failovers, Errors and Paused providers all at 0, 0 routes, no account uses one, a Stop router button, and empty Routes, Providers and Recent requests cards](https://github.com/abushanab-net/HarnessManager/wiki/images/routing/router-card.png)
+![The Connections tab on a fresh install: the Local router card running with Requests 24 h, Failovers, Errors and Paused providers all at 0, a Stop router button, and empty Routes, Connections and Recent requests cards](https://github.com/abushanab-net/HarnessManager/wiki/images/routing/router-card.png)
 
 The line under the page title says where the router listens and how many requests it handled in 24 hours. The
 four numbers on the card count the last 24 hours: requests, failovers, requests that did not end with status
@@ -87,7 +87,7 @@ The app shows the latest rows under **Recent requests through the router**, with
 **Account**, **Route, provider**, **Model**, **Status** (green for 200, red otherwise, "failed" when the provider
 could not be reached), **First chunk** (how long until the answer started), **Time** and **Tokens**.
 
-The **Providers** table adds each provider's requests in 24 hours and the 95th percentile of its time to the
+The **Connections** table adds each provider's requests in 24 hours and the 95th percentile of its time to the
 first chunk (see [Add and remove router providers](https://github.com/abushanab-net/HarnessManager/wiki/Routing-providers#check-it)).
 
 ## List a route's models
@@ -142,7 +142,7 @@ cap a plain vendor key, put it on a provider and a route (see the recipe
 |---|---|
 | A provider refuses (401, 403, 404, 429, 5xx) and it is the last one to try | That status, with the matching Anthropic error type (`authentication_error`, `rate_limit_error`, ...) and the provider's `retry-after`, so a rate limit is waited out and a refused key is not retried |
 | 400, 413 or 422 | That status at once, without trying another provider |
-| Every provider skipped or unreachable | 502 with the last reason, for example "no key for openrouter is saved on this computer; add it under API keys & routing" |
+| Every provider skipped or unreachable | 502 with the last reason, for example "no key for openrouter is saved on this computer; add it in Library › Connections" |
 | The stream breaks off | An error event, "&lt;provider&gt; stopped mid-answer: ...", and the answer is not marked complete |
 | The daily cap is reached | 429 with the cap message above |
 

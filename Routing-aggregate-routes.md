@@ -61,8 +61,8 @@ aggregate route never pauses a provider for the failover routes that share it.
 
 ## Set it up in the app
 
-1. Open **Library › API keys & routing** and press **Add route**.
-2. Type an **Id**, choose **One model list across providers** as the **Mode**, and tick the providers.
+1. Open **Library › Connections** and press **Add route**.
+2. Type an **Id**, choose **One model list across them** as the **Mode**, and tick the connections.
 3. Press **Add route**.
 
 The dialog has no field for the default provider: the first ticked provider is the default. To choose another
@@ -72,11 +72,11 @@ On the Routes card the route carries the **aggregate** tag and the line "One mod
 providers, converted between the Anthropic and OpenAI formats." The default provider says "default", and each
 other one shows the prefix its models carry ("hm-deepseek--… models"):
 
-![The API keys & routing tab with the route cheap: the aggregate tag, openrouter marked default, no account yet, and the line One model list from all its providers, converted between the Anthropic and OpenAI formats](https://github.com/abushanab-net/HarnessManager/wiki/images/routing/routing-page.png)
+![The Connections tab with the route cheap: the aggregate tag, OpenRouter marked default, Home server with the prefix its models carry, no account yet, and the line One model list from all its providers, converted between the Anthropic and OpenAI formats](https://github.com/abushanab-net/HarnessManager/wiki/images/routing/routing-page.png)
 
-Then add a **Routed** account on the route: **Accounts › Add account**, the tool, **Routed**, a **Name**, the
-**Route**, and in **Model** an id from the list (the field suggests the form, "e.g.
-hm-openrouter--z-ai/glm-5"). Left empty, the account starts with the default provider's first model.
+Then add an account on the route: **Accounts › Add account**, the tool, **Use an API key**, and pick the route in the
+list. In **Model** type an id from the route's list, such as `hm-openrouter--z-ai/glm-5`. Left empty, the account
+starts with the default provider's first model.
 
 ## Set it up from the command line
 

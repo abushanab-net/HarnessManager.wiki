@@ -59,14 +59,18 @@ account skips the Anthropic-format provider and goes straight to `team-gw`.
 
 ## Set it up in the app
 
-1. Add the provider under **Library › API keys & routing › Add provider**. The test the dialog runs also asks
+1. Add the provider under **Library › Connections › Add connection**. The test the dialog runs also asks
    `/responses`, and its answer ends with whether Codex can use the provider. "it does not serve /responses, so
    Codex cannot use it" means this provider is for Claude Code only.
 2. Add the route there with **Add route**, with OpenAI-format providers ticked.
-3. **Accounts › Add account**, choose **Codex** and **Routed**, type a **Name**, choose the **Route**, type the
-   **Model** (or leave it empty for the first model of the route's first provider), and press **Create**.
+3. **Accounts › Add account**, pick **Codex**, choose **Use an API key** and pick the route in the list. Type the
+   **Model** (or leave it empty for the first model of the route's first provider) and an **Account name**, and press
+   **Test and add**.
 
-The **Opening line** field removes or replaces the line Codex names itself with ("You are Codex, ..."), and
+For a single provider you can skip steps 1 and 2: **Add account** saves the key or the server for you, and its test
+asks `/responses`.
+
+**Opening line**, under **Advanced**, removes or replaces the line Codex names itself with ("You are Codex, ..."), and
 then also removes Codex's `client_metadata` from each request.
 
 ## Check that it works

@@ -54,7 +54,7 @@ On the way back:
    Added provider deepseek
    ```
 
-   In the app: **Library › API keys & routing › Add provider**, Provider **DeepSeek**, type the models, paste
+   In the app: **Library › Connections › Add connection**, Service **DeepSeek**, type the models, paste
    the key, and leave **Test the connection before adding** on: DeepSeek is asked for a few tokens before the
    provider is saved (see [Add and remove router providers](https://github.com/abushanab-net/HarnessManager/wiki/Routing-providers)).
 
@@ -72,10 +72,12 @@ On the way back:
    Added ds-claude (Claude Code) at C:\Users\you\.claude-ds-claude
    ```
 
-   In the app: **Accounts › Add account**, Claude Code, **Routed**, choose the route, type the model. Left
+   In the app: **Accounts › Add account**, **Claude Code**, **Use an API key**, pick the route, type the model. Left
    empty, the account starts with the provider's first model, here `deepseek-flash`.
 
 4. Start it with `hrm run ds-claude`, or **Start** on its row.
+
+The short way in the app does all of this at once: **Accounts › Add account**, **Claude Code**, **Use an API key**, **A new key**, **DeepSeek**. It saves the connection and needs no route.
 
 Nothing about the conversion needs a setting: the router converts whenever the provider's format is `openai`
 and the caller is Claude Code or Pi. On a failover route mixing both formats, each provider gets its own shape,
@@ -84,7 +86,7 @@ so the same request can go out as Messages to the first provider and as Chat Com
 ## Check that it works
 
 Ask something in the tool, then look at `hrm router log` or at **Recent requests through the router** in
-**Library › API keys & routing**: a row with your account, the route, `deepseek`, status 200 and the tokens.
+**Library › Connections**: a row with your account, the route, `deepseek`, status 200 and the tokens.
 
 The token count in the log includes cache reads. A request that DeepSeek answered with 5,000 prompt tokens, 4,096
 of them cache hits, is kept as 904 input tokens and 4,096 cache reads, and priced that way.

@@ -33,15 +33,21 @@ walks through it.
 
 ### In the app
 
-1. Open **Accounts** and press **Add account**.
-2. Under **Tool** choose **Claude Code** (or **Codex**), and under **Account kind** choose **API key**.
-3. Type a **Name**, for example `team-ci`, and paste the **API key**. Leave **Endpoint** and **Model** empty
-   (the vendor's own API and its default model) and **Opening line** on "The tool's own".
-4. Press **Create**.
+1. Open **Accounts**, press **Add account** and pick **Claude Code** (or **Codex**).
+2. Choose **Use an API key**, then **A new key**, and keep the tool's own service, **Anthropic** (or **OpenAI**).
+3. Paste the **API key**, and leave **Model** empty for the tool's own default.
+4. Decide on **Keep this key for my other tools**:
+   - On, the key becomes a connection under **Library › Connections**, any tool that can use it may pick it, and the
+     account goes through the local router, so it can have a backup and a daily spend cap.
+   - Off, only this account can use the key, and it goes straight to the vendor. That is the account this section is
+     about.
+5. Type an **Account name**, for example `team-ci`, and press **Test and add**.
 
-The dialog shows the matching command under **CLI equivalent** as you type, and the folder the account gets
-(`~\.claude-team-ci` for Claude Code). The new row on **Accounts** says **API key** under the name and
-**Pay per use** as its state, with what it spent today at list prices: "≈ $0.42 today, billed per token".
+![Step 2 of Add account for Claude Code: Use an API key is chosen with a new Anthropic key pasted, Keep this key for my other tools is off, and the account name is team-ci](https://github.com/abushanab-net/HarnessManager/wiki/images/routing/add-account-api-key.png)
+
+**Advanced** shows the matching command as you type, and the folder the account gets (`~\.claude-team-ci` for Claude
+Code). The new row on **Accounts** says **API key** under the name and **Pay per use** as its state, with what it
+spent today at list prices: "≈ $0.42 today, billed per token".
 
 ### From the command line
 
@@ -59,11 +65,9 @@ For Codex add `--harness codex`. In a script, set `HRM_API_KEY` instead of typin
 Give the account a base URL, an opening line to remove or replace, or both. Claude Code's base URL stops before
 `/v1`; Codex's ends in `/v1`.
 
-In the app, fill **Endpoint** and **Model** in the same dialog, and choose **Opening line**. With **Replaced
-with**, type the text in **Replacement** first; **Create** refuses an empty one ("Type the replacement line
-first."):
-
-![The Add account dialog for a Claude Code API-key account named team-plain: the key typed, Endpoint and Model left empty, Opening line set to Replaced with and the replacement You are a coding assistant., and the strip Type the replacement line first. at the top](https://github.com/abushanab-net/HarnessManager/wiki/images/routing/add-account-api-key.png)
+In the app this is **Use my own server** in **Add account**: see
+[Your own model gateway](https://github.com/abushanab-net/HarnessManager/wiki/Claude-Code-and-Codex-on-your-own-model-gateway). It saves the address as a connection
+instead of keeping it inside the account. The opening line is under **Advanced**.
 
 From the command line:
 
@@ -113,8 +117,7 @@ $ hrm router log --limit 1
 ```
 
 The columns are the time (epoch milliseconds), route, account, provider, model, status, duration, and input and
-output tokens. The same rows are under **Recent requests through the router** in **Library › API keys &
-routing**.
+output tokens. The same rows are under **Recent requests through the router** in **Library › Connections**.
 
 ## Change the key or undo it
 

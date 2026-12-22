@@ -45,21 +45,29 @@ the rail counts the accounts that need attention.
 ## Add an account
 
 1. Open **Accounts** and press **Add account**.
-2. Choose the tool, then the kind of account: **Subscription** (you sign in in the browser), **API key**
-   (pay per use; the key is kept in the system's credential store) or **Routed** (sent through the
-   [local router](https://github.com/abushanab-net/HarnessManager/wiki/Routing) to providers you choose; the
-   [routing recipes](https://github.com/abushanab-net/HarnessManager/wiki/Routing-recipes) show common setups). The
-   cards say what each tool supports.
-3. Give it a name. The name becomes its folder: `work-max` creates `~\.claude-work-max`.
-4. Optionally type the **Expected email**. After every sign-in Harness Manager checks it, and the row shows
-   **email differs** when the browser signed in the wrong person.
-5. Press **Create and log in**. Claude Code signs in inside the app; the other tools open their own sign-in in
-   a terminal.
+2. Pick the tool.
+3. Choose how it connects:
+   - **Sign in** with the plan you pay for, such as "Sign in with your Claude plan". You can type the **Expected
+     email**: when the browser signs in as someone else, Harness Manager asks whether to keep that one or sign in
+     again.
+   - **Use an API key**: pay per use, with a key you saved before or a new one. The key is kept in the system's
+     credential store.
+   - **Use my own server**: a model running on your computer or network. Type its address; Harness Manager asks it
+     for its models, and for a key only when the server wants one.
 
-![The Add account dialog: the six tools with the account kinds each supports, Subscription chosen for Claude Code, the name work-max creating the folder ~\.claude-work-max, the expected email, and the matching hrm add command](https://github.com/abushanab-net/HarnessManager/wiki/images/docs/add-account.png)
+   Antigravity works with its sign-in only, so it shows just that choice.
+4. Keep the **Account name** that is filled in, or type your own. It becomes the folder: `work-max` creates
+   `~\.claude-work-max`.
+5. Press **Continue to sign-in**, or **Test and add** for a key or a server. Claude Code signs in inside the app;
+   the other tools open their own sign-in in a terminal. A key or server that fails its test adds nothing.
+
+![Step 2 of Add account for Claude Code: Sign in with your Claude plan is chosen, with the expected email typed, above Use an API key and Use my own server, and the account name work-max](https://github.com/abushanab-net/HarnessManager/wiki/images/docs/add-account.png)
+
+A sign-in you cancel can be tried again, finished later, or the new account removed. The
+[routing recipes](https://github.com/abushanab-net/HarnessManager/wiki/Routing-recipes) show common setups with keys. This dialog is new in version 1.27.0.
 
 A new Claude Code account follows the main profile for CLAUDE.md, rules, skills, plugins and MCP servers, and
-keeps its own login, history and usage. The dialog shows the `hrm add` command that does the same.
+keeps its own login, history and usage. **Advanced** in the dialog shows the `hrm add` command that does the same.
 
 ## Rename an account
 

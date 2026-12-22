@@ -26,7 +26,7 @@ The window has six places on the left, and two more on the top bar:
 | **Sessions** | Every tool's sessions in one list: read them, search inside them, resume them, tell them something |
 | **Projects** | Each repository you work in, with its sessions and what it used, across accounts and computers |
 | **Accounts** | Every login with its limits, when it resets, and what to expect before then |
-| **Library** | Apps (your tools and their versions), API keys and routing, MCP servers, skills and system prompts |
+| **Library** | Apps (your tools and their versions), Connections (API keys, your own servers and routing), MCP servers, skills and system prompts |
 | **Computers** (top bar) | Your other computers: a shared folder, a direct connection or a hub of your own |
 | **Settings** (bottom left) | How it looks, what it checks, backups, the CLI reference |
 
