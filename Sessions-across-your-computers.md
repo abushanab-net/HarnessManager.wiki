@@ -25,7 +25,29 @@ history is the same journal on every transport. (Before 1.29.0 the direct connec
 
 ![The Computers page on a hub: under How your computers sync only A hub you host, In use, with Change how you sync…, then the switches Carry transcripts, Share what runs here, Take messages from your other computers, and Sync API keys](https://github.com/abushanab-net/HarnessManager/wiki/images/computers/sync-card.png)
 
-Under it sit the switches that decide what travels:
+### The shared folder is encrypted
+
+From 1.31.0 everything in a shared folder is sealed with your **recovery key**: sessions, usage, messages, backups and
+archived sessions.
+
+- **A new folder** is encrypted from the start.
+- **A folder already in use** is encrypted by itself once every computer in it runs 1.31.0 or later. The Computers page
+  names the ones still to update. What is there already is encrypted too, a file at a time.
+
+Then, once:
+
+1. On the computer that encrypted the folder, open **Computers** and press **Show the recovery key…**. Save it in your
+   password manager. Without it, and without a computer that has it, nobody can read the folder.
+2. On each of your other computers, open **Computers**, press **Enter the recovery key…** and paste it. Until then that
+   computer stops syncing through the folder. It never writes readable files there instead.
+
+Names of files and folders stay readable, an archived session's project among them. A folder can't be made readable
+again, and your cloud service may keep earlier, readable versions of the files: delete those in its version history and
+recycle bin. From the command line: `hrm computers encrypt`, `hrm ring show` and `hrm ring enter`.
+
+### What travels
+
+These switches decide it:
 
 | Switch | What it does | Default |
 |---|---|---|
@@ -107,8 +129,8 @@ elsewhere.
 
 ## What leaves your computer
 
-There's no service of ours in the middle; there is none. A shared folder holds what you put there, unencrypted. A
-direct connection is mutual TLS between paired computers. A hub stores what it cannot read: it sees the computers'
+There's no service of ours in the middle; there is none. A shared folder holds files encrypted with your
+recovery key; only their names can be read. A direct connection is mutual TLS between paired computers. A hub stores what it cannot read: it sees the computers'
 names, the folders of their projects, and how much each sent, never a request, a prompt or a transcript. The details,
 and how to run one, are on [Host your own hub](https://github.com/abushanab-net/HarnessManager/wiki/Host-your-own-hub).
 

@@ -17,11 +17,10 @@ Harness Manager has three ways to connect computers. Pick by where your computer
 | **Works when** | Every computer syncs the same OneDrive, Google Drive, SMB share or NAS | The computers reach each other: one network, or a VPN | Every computer reaches the internet |
 | **You run** | Nothing. The cloud service carries the files | Nothing. Pair each two computers once with a six-digit code | A VPS with Docker and a domain name |
 | **Changes arrive** | When the cloud service syncs the files | Within seconds while both apps run | Within seconds through the hub's live events, or every 30 seconds |
-| **What sees your data** | Whoever can read the folder. Your history sits there unencrypted | Only the paired computers, over TLS | The hub stores only sealed data it cannot open |
+| **What sees your data** | Whoever can open the folder sees file names only. The files are encrypted with your recovery key (from 1.31.0) | Only the paired computers, over TLS | The hub stores only sealed data it cannot open |
 | **Runs with the others** | No: one way at a time | No: one way at a time | No: one way at a time |
 
-So if your computers already share a cloud folder and you are fine with that service holding your history in plain
-files, the folder is the least work. If they sit on one network, pair them directly and you may never
+So if your computers already share a cloud folder, the folder is the least work. If they sit on one network, pair them directly and you may never
 need anything else. The hub earns its keep in the case from the top of this page: computers scattered across networks,
 no VPN, and you'd rather your session history didn't sit readable in someone's cloud.
 
