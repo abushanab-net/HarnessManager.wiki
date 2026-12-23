@@ -31,6 +31,7 @@ issue with the label `known-limit`.
 | KL-22 | Messages | Through a shared folder, a message for another computer takes up to a minute | Workaround | — |
 | KL-23 | Messages | A Codex session takes a message only at its next turn: an idle one is not woken | Cannot today; workaround | — |
 | KL-24 | Messages | A Claude Code sub-agent takes no message of its own | Cannot; workaround | — |
+| KL-31 | VS Code | A VS Code window cannot change accounts while it is open, and forgets them when VS Code restarts | Cannot; workaround | — |
 
 ## Sessions: sub-agents, forks and sessions started inside another
 
@@ -171,3 +172,17 @@ fix once Codex marks it stable.
 both.
 
 **What to do.** Tell the session that started it; it can pass the message on to its sub-agent.
+
+## VS Code
+
+### KL-31. A VS Code window cannot change accounts while it is open, and forgets them when VS Code restarts
+
+**What happens.** A folder opened with Open in VS Code or `hrm code` keeps its accounts until its window closes, also
+over a window reload. Opening it with other accounts asks you to close it first. After VS Code itself restarts, it brings
+the folder back on the main accounts; Today says so and offers Reopen. Only subscription accounts can be chosen.
+
+**Why.** The Claude Code and Codex extensions read their account from the environment VS Code gave the window when it
+opened, and VS Code does not keep that environment. The way was checked on Windows with VS Code 1.151; on macOS and
+Linux it is built but not yet tried.
+
+**What to do.** Close the window in VS Code, then open the folder again from Harness Manager.

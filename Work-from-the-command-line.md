@@ -39,6 +39,7 @@ sample accounts.
 hrm run work-max                               # the tool as that account, here, in this console
 hrm run work-max -- --model opus               # everything after -- goes to the tool
 hrm start personal-pro --cwd D:\Projects\shop-api   # in a new terminal, in that folder
+hrm code D:\Projects\shop-api --claude work-max   # the folder in VS Code, its Claude extension on that account
 hrm resume work-max <id>                       # reopen a session in a new terminal, in its own account
 hrm resume work-max <id> --as personal-pro     # carry on with another account; the original stays as it is
 hrm open                                       # the desktop app
