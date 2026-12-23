@@ -25,11 +25,10 @@ issue with the label `known-limit`.
 | KL-14 | Account sync | A computer on an older version drops the sharing choices when it saves the account list | Cannot for old versions; workaround | — |
 | KL-15 | Account sync | A hub that runs an older release does not carry accounts | Workaround | — |
 | KL-16 | Account sync | Logins and API keys never travel with an account | By design | — |
-| KL-18 | Account sync | Removing a secret value from a shared MCP server does not remove it on your other computers | Fixable | [#19](https://github.com/abushanab-net/HarnessManager/issues/19) |
 | KL-19 | Account sync | A computer without key sync cannot read the account offer of one that has it | By design; workaround | — |
 | KL-20 | Sessions | A computer on an older version stops reading the sync journal at a link you set by hand | Workaround | — |
 | KL-21 | Usage | Sub-agent spend another computer synced before this version stays filed under the parent | Workaround | — |
-| KL-22 | Messages | A message for another computer that is not connected directly takes up to a minute, while both apps run | Workaround | — |
+| KL-22 | Messages | Through a shared folder, a message for another computer takes up to a minute | Workaround | — |
 | KL-23 | Messages | A Codex session takes a message only at its next turn: an idle one is not woken | Cannot today; workaround | — |
 | KL-24 | Messages | A Claude Code sub-agent takes no message of its own | Cannot; workaround | — |
 
@@ -113,7 +112,7 @@ of Harness Manager that saves it drops the new sharing fields.
 
 **What happens.** Accounts travel over a hub only once the hub runs this release.
 
-**Workaround today.** Update the hub. Until then, accounts travel through a sync folder or the direct connection.
+**Workaround today.** Update the hub. Until then, accounts do not travel through it.
 
 ### KL-16. Logins and API keys never travel with an account
 
@@ -125,17 +124,6 @@ out, and moving them widens what a stolen sync folder exposes. API keys travel o
 
 **Verdict.** By design. A later phase may copy a login once, only for a tool that passes a two-computer test.
 
-### KL-18. Removing a secret value from a shared MCP server does not remove it on your other computers
-
-**What happens.** With key sync on, an MCP server's secret values (an `env` value, a header) reach the other computers
-that brought the server. If you later empty one of those values here, the other computers keep theirs.
-
-**Why.** The key vault carries values that are set; an emptied value is not sent as a removal.
-
-**Fix.** Send an emptied value as a removal through the vault, as a removed API key is.
-
-**Workaround today.** Empty the value on each computer, in Library › MCP servers.
-
 ### KL-19. A computer without key sync cannot read the account offer of one that has it
 
 **What happens.** With key sync on, a computer seals its account offer in the sync folder with the vault's key. A
@@ -145,24 +133,24 @@ computer without key sync cannot open it, so it is offered nothing from that com
 
 **Verdict.** By design.
 
-**Workaround today.** Turn key sync on there too (Computers › Sync API keys, with the recovery key), or turn it off on
+**Workaround today.** Turn key sync on there too (Computers › Sync API keys), or turn it off on
 the computer that shares.
 
 ## Messages between sessions
 
-### KL-22. A message for another computer that is not connected directly takes up to a minute, while both apps run
+### KL-22. Through a shared folder, a message for another computer takes up to a minute
 
-**What happens.** `hrm tell <computer>/<tool>/<account>/<id>` and Tell on another computer's session go over the
-direct connection at once when the two computers can connect. Otherwise they go through the hub or the sync folder:
-each computer posts its waiting messages there once a minute (sealed with the ring key on a hub) and reads the
-others', so a message and its receipt each take up to a minute, and only while the Harness Manager app runs on both
-computers (or `hrm computers now` is run). Either way the receiving computer takes it only when **Take messages from
-your other computers** is on there.
+**What happens.** `hrm tell <computer>/<tool>/<account>/<id>` and Tell on another computer's session reach a paired
+computer at once over the direct connection, and within seconds through a hub while the Harness Manager app runs on both
+(the hub and both computers from 1.29.0; before, up to a minute). Through a shared folder each computer posts its waiting
+messages once a minute and reads the others', so a message and its receipt each take up to a minute, and only while the
+app runs on both computers (or `hrm computers now` is run). The receiving computer takes a message only when **Take
+messages from your other computers** is on there. Through the folder, a computer on 1.27 or earlier does not sign what it
+posts, so its messages are held here until it is updated.
 
-**Why.** The hub needed no new route: each computer's post rides in its own space on the hub, which every hub
-version keeps, and the hub only answers when asked, so the computers look once a minute.
+**Why.** Nothing tells a computer that a file in the folder changed: the service that carries it does so in its own time.
 
-**What to do.** For delivery within seconds, turn on **Connect directly** on both computers.
+**What to do.** For delivery within seconds, sync through a hub (Computers › Change how you sync…).
 
 ### KL-23. A Codex session takes a message only at its next turn: an idle one is not woken
 

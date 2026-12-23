@@ -122,11 +122,12 @@ work.
 
 Then the message goes the fastest way there is:
 
-- **Over the direct connection,** at once, when the two computers can reach each other.
-- **Through your hub or the sync folder** otherwise. Each computer posts its waiting messages there once a
-  minute and reads the others', so a message and its receipt each take up to a minute, and only while the
-  Harness Manager app runs on both computers (or `hrm computers now` is run). On a hub the message is sealed
-  with the ring key, so the hub can't read it.
+- **Through your hub or a direct connection,** within seconds. On a hub the message is sealed with the ring key, so the
+  hub can't read it.
+- **Through a shared folder,** each computer posts its waiting messages once a minute and reads the others', so a message
+  and its receipt each take up to a minute.
+
+Either way the Harness Manager app has to run on both computers (or run `hrm computers now` there).
 
 Until it is taken, the message waits on the sending computer and is offered again, for up to a day.
 
@@ -144,8 +145,7 @@ copy is done.
 3. Tell the migration session: "When the data copy finishes, look at `family` and send the LAPTOP session a
    one-line message with the row counts. Address it with the computer's name in front."
 
-When the copy finishes, the message reaches LAPTOP within seconds over a direct connection, or within about a
-minute through the hub. The release-notes session wakes up with it.
+When the copy finishes, the message reaches LAPTOP within seconds through the hub or a direct connection. The release-notes session wakes up with it.
 
 ## A message never approves anything
 
@@ -174,8 +174,7 @@ example above.
 - **A Claude Code sub-agent can't be told directly.** It runs inside the session that started it, so
   **Tell…** isn't offered on it and `hrm tell` refuses it. Tell the parent; it can pass the message on
   ([KL-24](https://github.com/abushanab-net/HarnessManager/wiki/Known-limits)).
-- **Through a hub or the folder it takes up to a minute,** and both apps have to be running. For delivery in
-  seconds, turn on **Connect directly** on both computers
+- **Through a shared folder it takes up to a minute.** For delivery in seconds, sync through a hub
   ([KL-22](https://github.com/abushanab-net/HarnessManager/wiki/Known-limits)).
 - **Sessions started outside Harness Manager** have no hook and no mailbox. A message for such a Claude Code
   session goes in when Harness Manager next runs it.

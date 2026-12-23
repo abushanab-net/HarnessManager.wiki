@@ -116,9 +116,8 @@ that launch only, and no account's files change. How sessions message each other
 ## On your other computers
 
 With sync on, **⋯ → Share with my other computers** on a server, a skill or a prompt offers it to your other
-computers, which can bring it. With key sync on, a server's secret values travel too, sealed. One limit: if you
-later empty one of those values here, the other computers keep theirs; empty it on each computer
-([KL-18](https://github.com/abushanab-net/HarnessManager/wiki/Known-limits)).
+computers, which can bring it. With key sync on, a server's secret values travel too, sealed. A
+value you change or empty here changes or goes there too, once every computer runs 1.29.0 or newer.
 
 ## Good to know
 

@@ -15,29 +15,28 @@ Everything starts on the **Computers** page: **Settings › Computers and sync**
 
 | Way | Good for | How |
 |---|---|---|
-| **A shared folder** | Computers that already sync the same OneDrive, Google Drive, SMB share or NAS | **Choose…** the folder on each computer |
+| **A shared folder** | Computers that already sync the same OneDrive, Google Drive, SMB share or NAS | **Choose a folder…** on each computer |
 | **A hub you host** | Computers on different networks, without a VPN | A small service on a server of yours; everything reaches it sealed. See [Host your own hub](https://github.com/abushanab-net/HarnessManager/wiki/Host-your-own-hub) |
-| **Direct connection** | Computers on one network or a VPN; changes arrive within seconds | Turn on **Connect directly**, then pair two computers once with a six-digit code |
+| **Directly** | Computers on one network or a VPN; changes arrive within seconds | **Pair a computer…** once, with a six-digit code |
 
-One rule decides how they combine: **a computer syncs through the folder or the hub, one at a time, and the direct
-connection runs alongside either.** Choosing a folder takes a computer off the hub, and joining a hub takes it off the
-folder. Nothing is lost when you switch: each computer's history is the same journal on every transport.
+**One way at a time, and every computer uses the same one.** Once you choose, the page shows only the way in use.
+**Change how you sync…** offers the other two and says what stops. Nothing is lost when you switch: each computer's
+history is the same journal on every transport. (Before 1.29.0 the direct connection could run beside a folder or a hub.)
 
-![How your computers sync, on the Computers page: A shared folder with Choose…, A hub you host with Join with a code…, then the switches Carry transcripts, Share what runs here, Connect directly with its listen port, Take messages from your other computers, and Sync API keys with 2 keys in the vault](https://github.com/abushanab-net/HarnessManager/wiki/images/computers/sync-card.png)
+![The Computers page on a hub: under How your computers sync only A hub you host, In use, with Change how you sync…, then the switches Carry transcripts, Share what runs here, Take messages from your other computers, and Sync API keys](https://github.com/abushanab-net/HarnessManager/wiki/images/computers/sync-card.png)
 
-Under the two ways sit the switches that decide what travels:
+Under it sit the switches that decide what travels:
 
 | Switch | What it does | Default |
 |---|---|---|
 | **Carry transcripts** | Shares this computer's session transcripts, so the others can read and resume them. A transcript over 20 MB is not carried, and this computer keeps at most 200 MB of them there, the oldest going first | On |
 | **Share what runs here** | Tells the others every minute which sessions run here | On |
-| **Connect directly** | Talks to paired computers over TLS, found on this network or at an address you give | Off |
 | **Take messages from your other computers** | Lets your other computers tell this computer's sessions something. A message never approves a permission | Off |
 | **Sync API keys** | Sends API keys to your other computers, sealed with a vault key: see [Sync API keys between your computers](https://github.com/abushanab-net/HarnessManager/wiki/Sync-API-keys-between-your-computers) | Off |
 
 ### Pairing for the direct connection
 
-Say WORKSTATION and LAPTOP are on the same home network. Turn on **Connect directly** on both. On WORKSTATION press
+Say WORKSTATION and LAPTOP are on the same home network, and neither uses a hub or a folder. On WORKSTATION press
 **Pair a computer…**: a six-digit code shows, good for two minutes. On LAPTOP press **Pair a computer… › Enter a code**,
 type it, and press **Pair**. For a computer on a VPN instead, also type the address shown under the code.
 
@@ -87,7 +86,7 @@ never travel. **Log in to each** follows, with a **Log in** button for every acc
 ![The Log in to each dialog: one account brought, notebook-work with its Log in button, and a note that the MCP server notebook-fs needs its keys filled in under Library › MCP servers because they did not travel](https://github.com/abushanab-net/HarnessManager/wiki/images/computers/log-in-to-each.png)
 
 An account's API key comes along only with **Sync API keys** on, on both computers. A hub carries accounts from
-release 1.18 on; with an older hub they travel through the folder or the direct connection.
+release 1.18 on.
 
 ## Resume here
 
@@ -113,12 +112,12 @@ direct connection is mutual TLS between paired computers. A hub stores what it c
 names, the folders of their projects, and how much each sent, never a request, a prompt or a transcript. The details,
 and how to run one, are on [Host your own hub](https://github.com/abushanab-net/HarnessManager/wiki/Host-your-own-hub).
 
-API keys stay on each computer unless you turn on **Sync API keys**. Then they travel sealed with a vault key that you
-type on each computer.
+API keys stay on each computer unless you turn on **Sync API keys**. Then they travel sealed with a vault key. A computer
+you approve on your hub gets it with the approval; on any other you type it.
 
 One limit to know: a message to a session on another computer (Tell, or a session of the same family) arrives within
-seconds over the direct connection, but through the hub or the folder it takes up to a minute, and only while the app
-runs on both computers. More on messages in
+seconds through the hub or a direct connection, but through a folder it takes up to a minute. The app has to run on both
+computers. More on messages in
 [Sessions that talk to each other](https://github.com/abushanab-net/HarnessManager/wiki/Sessions-that-talk-to-each-other).
 
 ## From the command line
